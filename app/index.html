@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#00796b">
+  <meta name="grommunio-api-url" content="../grommunio.php">
+  <title>Posteingang · VIG Mobile</title>
+  <link rel="icon" type="image/png" sizes="128x128" href="./favicon.png">
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./site.js"></script>
+  <script defer src="./operations.js"></script>
+  <script defer src="./session-cache.js"></script>
+  <script defer src="./grommunio-api.js"></script>
+  <script defer src="./mail-model.js"></script>
+  <script defer src="./mail-move.js"></script>
+  <script defer src="./demo.js"></script>
+  <script defer src="./calendar.js"></script>
+  <script defer src="./gestures.js"></script>
+  <script defer src="./settings.js"></script>
+  <script defer src="./sidebar.js"></script>
+  <script defer src="./editor.js"></script>
+  <script defer src="./contacts.js"></script>
+  <script defer src="./pwa.js"></script>
+  <script defer src="./content.js"></script>
+  <script defer src="./signatures.js"></script>
+  <script defer src="./account.js"></script>
+  <script defer src="./mail-query.js"></script>
+  <script defer src="./search.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./start.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="icons">
+    <symbol id="people" viewBox="0 0 24 24"><rect x="4" y="2.5" width="16.5" height="19" rx="4"/><path d="M2.2 8H6m-3.8 8H6m2.8.8c.65-4.5 7.65-4.5 8.3 0"/><circle cx="13" cy="9" r="2.45"/></symbol>
+    <symbol id="install" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+    <symbol id="phone" viewBox="0 0 24 24"><path d="M6 3H4Q2 3 2 5c1 9 8 16 17 17q2 0 2-2v-3l-5-3-3 2a16 16 0 0 1-5-5l2-3-3-5Z"/></symbol>
+    <symbol id="photo" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 5-5 4 4 4-6 5 7"/></symbol>
+    <symbol id="insert-photo" viewBox="0 0 24 24"><path d="M12 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-6M3 17l5-5 4 4 3-4 6 6M18 2v8m-4-4h8"/><circle cx="8" cy="8" r="1"/></symbol>
+    <symbol id="swipe-icon" viewBox="0 0 24 24"><path d="M3 8h17l-5-5M21 16H4l5 5"/></symbol>
+    <symbol id="star" viewBox="0 0 24 24"><path d="m12 2 3.1 6.5 7.1 1-5.1 5 1.2 7-6.3-3.4-6.3 3.4 1.2-7-5.1-5 7.1-1z"/></symbol>
+    <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="eye-off" viewBox="0 0 24 24"><path d="m3 3 18 18M9 5.5Q10 5 12 5c6 0 10 7 10 7l-3 4m-3 2q-2 1-4 1C6 19 2 12 2 12l4-5m3 3a3 3 0 0 0 4 4"/></symbol>
+    <symbol id="grip" viewBox="0 0 24 24"><path d="M8 5h.2M15 5h.2M8 12h.2M15 12h.2M8 19h.2M15 19h.2" stroke-width="3.5"/></symbol>
+    <symbol id="sign-out" viewBox="0 0 24 24"><path d="M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5M15 7l5 5-5 5M9 12h11"/></symbol>
+    <symbol id="gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.3"/><path d="M9.8 2h4.4l.7 2.8 1.8 1 2.8-.8 2.2 3.8-2.1 2.1v2.2l2.1 2.1-2.2 3.8-2.8-.8-1.8 1-.7 2.8H9.8l-.7-2.8-1.8-1-2.8.8-2.2-3.8 2.1-2.1v-2.2L2.3 8.8 4.5 5l2.8.8 1.8-1Z"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6.5V12l4 2"/></symbol>
+    <symbol id="bell" viewBox="0 0 24 24"><path d="M4 17h16l-2-4V9a6 6 0 0 0-12 0v4zM10 20q2 2 4 0M12 2V1"/></symbol>
+    <symbol id="envelope" viewBox="0 0 24 24"><rect x="2" y="4.25" width="20" height="15.5" rx="4"/><path d="m3.3 6.2 7.3 6.3a2.1 2.1 0 0 0 2.8 0l7.3-6.3M3.3 18l4.4-4.1m13 4.1-4.4-4.1"/></symbol>
+    <symbol id="cal" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="17" rx="4"/><path d="M7.5 2.5v4m9-4v4M3 10h18m-14 4h.1m4.9 0h.1m4.9 0h.1M7 17.6h.1m4.9 0h.1" /></symbol>
+    <symbol id="dots" viewBox="0 0 24 24"><path d="M5 12h.1m6.9 0h.1m6.9 0h.1" stroke-width="3.5"/></symbol>
+    <symbol id="menu" viewBox="0 0 24 24"><path d="M3 5.5h15M3 12h18M3 18.5h11"/></symbol>
+    <symbol id="back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10.2" cy="10.2" r="7.25"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="refresh" viewBox="0 0 24 24"><path d="M3 10a9.25 9.25 0 0 1 16.8-3L21 9m-5.8 0H21V3.3M21 14a9.25 9.25 0 0 1-16.8 3L3 15m5.8 0H3v5.7"/></symbol>
+    <symbol id="filter" viewBox="0 0 24 24"><path d="M3 7h6m4 0h8M3 17h10m4 0h4"/><circle cx="11" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></symbol>
+    <symbol id="inbox" viewBox="0 0 24 24"><path d="m2 13 4-9h12l4 9v6a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1ZM2 13h6l2 3h4l2-3h6"/></symbol>
+    <symbol id="folder" viewBox="0 0 24 24"><path d="M2 6a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z"/></symbol>
+    <symbol id="drafts" viewBox="0 0 24 24"><path d="m3.25 16.25-.8 5.3 5.3-.8 13-13a3.18 3.18 0 0 0-4.5-4.5Zm10.5-10.5 4.5 4.5M13 21h8"/></symbol>
+    <symbol id="sent" viewBox="0 0 24 24"><path d="M3 3l19 9-19 9 2-9-2-9Zm2 9h17"/></symbol>
+    <symbol id="wastebasket" viewBox="0 0 24 24"><path d="M3 6h18m-16 0 1 15h12l1-15M9 6V3h6v3m-5 4v7m4-7v7"/></symbol>
+    <symbol id="printer" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6zM17 11h1"/></symbol>
+    <symbol id="archive" viewBox="0 0 24 24"><path d="M3 4h18v5H3zM5 9v11h14V9M10 13h4"/></symbol>
+    <symbol id="flag" viewBox="0 0 24 24"><path d="M5 21V4c6-4 9 4 15 0v11c-6 4-9-4-15 0"/></symbol>
+    <symbol id="clip" viewBox="0 0 24 24"><path d="m20 11-9 9a5.6 5.6 0 0 1-8-8l10-10a4 4 0 0 1 5.7 5.7L9 17.4a2.1 2.1 0 0 1-3-3l9-9"/></symbol>
+    <symbol id="reply" viewBox="0 0 24 24"><path d="M10 5 3 12l7 7v-4c6 0 9 1 11 5 0-8-4-11-11-11Z"/></symbol>
+    <symbol id="replyall" viewBox="0 0 24 24"><path d="m8 5-7 7 7 7m5-14-7 7 7 7v-4c5 0 7 1 9 5 0-8-3-11-9-11Z"/></symbol>
+    <symbol id="forward" viewBox="0 0 24 24"><use href="#reply" transform="translate(24 0) scale(-1 1)"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+  </svg>
+
+  <main>
+    <section id="mailbox" aria-label="Postfach">
+      <header id="list-bar">
+        <button id="menu-button" aria-label="Ordner anzeigen" aria-haspopup="dialog"><svg><use href="#menu"/></svg></button>
+        <h1 id="folder-title">Posteingang</h1>
+        <button id="find" aria-label="Suchen"><svg><use href="#search"/></svg></button>
+        <button id="refresh-button" aria-label="Aktualisieren"><svg><use href="#refresh"/></svg></button>
+        <button class="install-app" aria-label="App installieren" title="App installieren" hidden><svg><use href="#install"/></svg></button>
+      </header>
+      <header id="search-bar" hidden>
+        <button id="end-search" aria-label="Suche schließen"><svg><use href="#back"/></svg></button>
+        <input type="search" id="query" placeholder="E-Mails durchsuchen" aria-label="E-Mails durchsuchen" enterkeyhint="search" autocomplete="off">
+        <button id="whole-search" hidden>Suchen</button>
+      </header>
+      <div id="search-controls" hidden>
+        <button id="search-summary" aria-haspopup="dialog"></button>
+        <button id="search-order"></button>
+      </div>
+      <div class="tabs">
+        <button id="all" aria-pressed="true">Alle</button>
+        <button id="unread" aria-pressed="false">Ungelesen <span id="unread-count"></span></button>
+        <button id="filters" aria-haspopup="dialog"><svg><use href="#filter"/></svg><span>Filter</span></button>
+      </div>
+      <div id="scroll-list" class="scroll">
+        <div id="status" role="status">Postfach wird geladen …</div>
+        <div id="messages"></div>
+        <button id="more" class="link" hidden>Weitere E-Mails laden</button>
+      </div>
+      <button id="compose" hidden><svg><use href="#drafts"/></svg>Neue E-Mail</button>
+    </section>
+
+    <section id="reader" hidden aria-label="E-Mail lesen">
+      <header>
+        <button id="back-button" aria-label="Zurück zur Liste"><svg><use href="#back"/></svg></button>
+        <h1 id="back-label"></h1>
+        <button id="mail-options" aria-label="Nachrichtenaktionen"><svg><use href="#dots"/></svg></button>
+        <button id="delete-mail" aria-label="In den Papierkorb verschieben" title="In den Papierkorb verschieben" hidden><svg aria-hidden="true"><use href="#wastebasket"/></svg></button>
+        <button id="print-mail" aria-label="E-Mail drucken" title="E-Mail drucken" disabled><svg aria-hidden="true"><use href="#printer"/></svg></button>
+      </header>
+      <article class="scroll">
+        <h2 id="subject"></h2>
+        <p id="print-meta"></p>
+        <div class="byline">
+          <div id="sender-avatar" class="avatar" aria-hidden="true"></div>
+          <div class="sender-data">
+            <strong id="sender"></strong>
+            <details><summary>Details</summary><div id="details"></div></details>
+          </div>
+          <time id="received"></time>
+        </div>
+        <div id="attachments" hidden></div>
+        <div id="mail-display" hidden></div>
+        <div id="html-mail" hidden></div>
+        <div id="body" dir="auto"></div>
+        <p id="partial" class="note" hidden>Nur die Vorschau aus der Nachrichtenliste ist verfügbar. Der vollständige Inhalt wurde nicht abgerufen.</p>
+      </article>
+      <footer id="actions" hidden>
+        <button data-action="reply"><svg><use href="#reply"/></svg>Antworten</button>
+        <button data-action="replyall"><svg><use href="#replyall"/></svg>Allen antworten</button>
+        <button data-action="forward"><svg><use href="#forward"/></svg>Weiterleiten</button>
+      </footer>
+    </section>
+
+    <section id="editor" hidden aria-label="E-Mail verfassen">
+      <header>
+        <button id="cancel" aria-label="Schließen"><svg><use href="#close"/></svg></button>
+        <h1 id="editor-title">Neue E-Mail</h1>
+        <button id="save">Speichern</button>
+        <button id="send" hidden>Senden</button>
+      </header>
+      <div class="scroll">
+        <label id="sender-line" hidden>Von<select id="from"></select></label>
+        <p class="note" id="compose-info">Demopostfach · Kein Versand. Entwürfe bleiben nur bis zum Neuladen erhalten.</p>
+        <div class="recipient-line">
+          <label>An<input id="to" inputmode="email" placeholder="E-Mail-Adresse" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+          <button data-book="to" aria-label="Kontakte für An auswählen" aria-haspopup="dialog" hidden><svg><use href="#people"/></svg></button>
+          <button id="recipient-toggle" aria-label="Cc und Bcc einblenden" aria-expanded="false" aria-controls="extra-recipients">
+            <span id="copy-count"></span><svg aria-hidden="true"><use href="#down"/></svg>
+          </button>
+        </div>
+        <div id="extra-recipients" hidden>
+          <div class="recipient-line">
+            <label>Cc<input id="cc" inputmode="email" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+            <button data-book="cc" aria-label="Kontakte für Cc auswählen" aria-haspopup="dialog" hidden><svg><use href="#people"/></svg></button>
+          </div>
+          <div class="recipient-line">
+            <label>Bcc<input id="bcc" inputmode="email" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+            <button data-book="bcc" aria-label="Kontakte für Bcc auswählen" aria-haspopup="dialog" hidden><svg><use href="#people"/></svg></button>
+          </div>
+        </div>
+        <label>Betreff<input id="topic" autocomplete="off" maxlength="255"></label>
+        <div id="compose-tools" aria-label="Anlagen und Formatierung" role="group">
+          <button id="pick-file" aria-label="Dateien und Dokumente anhängen"><svg><use href="#clip"/></svg>Datei</button>
+          <button id="pick-photo" aria-label="Bilder und Videos anhängen"><svg><use href="#photo"/></svg>Fotos</button>
+          <button id="embed-photo" aria-label="Bild im Text einfügen" hidden><svg><use href="#insert-photo"/></svg>Im Text</button>
+          <button id="rich-mode" aria-label="Textformatierung" aria-pressed="false" hidden>Aa</button>
+          <input type="file" id="file-picker" hidden multiple>
+          <input type="file" id="photo-picker" hidden multiple accept="image/*,video/*">
+          <input type="file" id="embed-picker" hidden multiple accept="image/jpeg,image/png,image/gif,image/webp">
+        </div>
+        <div id="outgoing-files" aria-live="polite"></div>
+        <p id="editor-status" role="status" hidden></p>
+        <div id="formatted" hidden><textarea id="rich-content" aria-label="Formatierte Nachricht" autocomplete="off"></textarea></div>
+        <textarea id="content" placeholder="Nachricht schreiben …" aria-label="Nachricht" autocomplete="off"></textarea>
+      </div>
+      <p id="compose-error" role="alert" hidden></p>
+    </section>
+
+    <section id="contacts" hidden aria-label="Kontakte">
+      <header>
+        <h1>Kontakte</h1>
+        <button id="new-contact" hidden aria-label="Neuer Kontakt">+ Neu</button>
+        <button id="reload-contacts" aria-label="Kontakte aktualisieren"><svg><use href="#refresh"/></svg></button>
+      </header>
+      <div id="contact-tools" class="book-tools"></div>
+      <div id="contact-list" class="scroll"></div>
+    </section>
+
+    <section id="calendar" hidden aria-label="Kalender">
+      <header>
+        <button id="calendar-menu" aria-label="Kalender auswählen"><svg><use href="#menu"/></svg></button>
+        <h1>Kalender</h1>
+        <button id="today">Heute</button>
+        <button id="reload-dates" aria-label="Termine aktualisieren"><svg><use href="#refresh"/></svg></button>
+        <label class="view-choice">
+          <select id="calendar-view" aria-label="Kalenderansicht">
+            <option value="month">Monat</option>
+            <option value="week">Woche</option>
+            <option value="agenda">Agenda</option>
+          </select>
+        </label>
+      </header>
+      <div id="agenda-scroll" class="scroll">
+        <div class="monthbar">
+          <button id="prev-month" aria-label="Voriger Monat"><svg><use href="#back"/></svg></button>
+          <button id="month" aria-expanded="true"></button>
+          <button id="next-month" aria-label="Nächster Monat"><svg><use href="#back"/></svg></button>
+        </div>
+        <div id="calendar-grid">
+          <div id="weekdays" aria-hidden="true"></div>
+          <div id="dates"></div>
+          <div id="week-events" hidden></div>
+        </div>
+        <h2 class="day" id="day-heading"></h2>
+        <div id="agenda" aria-live="polite"></div>
+      </div>
+      <button id="new-event" aria-label="Neuer Termin" hidden><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg>Termin</button>
+    </section>
+    <section id="preferences" aria-label="Einstellungen" hidden>
+      <header>
+        <button id="prefs-back" aria-label="Zurück ohne Speichern"><svg><use href="#back"/></svg></button>
+        <h1>Einstellungen</h1>
+        <button id="prefs-save" disabled>Speichern</button>
+      </header>
+      <div class="scroll" id="prefs-scroll">
+        <label class="pref-search"><svg aria-hidden="true"><use href="#search"/></svg>
+          <input type="search" id="prefs-search" placeholder="Einstellungen suchen" aria-label="Einstellungen suchen" autocomplete="off">
+        </label>
+        <p id="prefs-info" role="status"></p>
+        <button id="prefs-retry" hidden>Seite erneut laden</button>
+        <div id="account-tools" hidden>
+          <button id="signatures" hidden>Signaturen</button>
+          <button id="absence">Abwesenheit</button>
+          <button id="rules">Mailregeln</button>
+        </div>
+        <div id="prefs-groups"></div>
+        <p id="prefs-empty" hidden>Keine passende Einstellung gefunden.</p>
+        <button id="prefs-reset">Mobile Anpassungen zurücksetzen</button>
+      </div>
+      <p id="prefs-error" role="alert" hidden></p>
+    </section>
+    <nav id="switcher" aria-label="Bereiche" hidden>
+      <button id="tab-mail" aria-current="page"><svg><use href="#envelope"/></svg>E-Mail</button>
+      <button id="tab-contacts" hidden><svg><use href="#people"/></svg>Kontakte</button>
+      <button id="tab-calendar"><svg><use href="#cal"/></svg>Kalender</button>
+    </nav>
+    <dialog id="file-preview" class="panel" aria-labelledby="file-name">
+      <header><h2 id="file-name"></h2><button aria-label="Schließen"><svg><use href="#close"/></svg></button></header>
+      <div id="file-view" class="tool-body"></div>
+    </dialog>
+    <dialog id="search-options" class="panel" aria-labelledby="search-title">
+      <header><h2 id="search-title">Suchbereich</h2><button aria-label="Schließen"><svg><use href="#close"/></svg></button></header>
+      <div class="tool-body">
+        <label>Ordner<select id="search-scope">
+          <option value="all">Ganzes Postfach</option>
+          <option value="one" id="scope-one">Aktueller Ordner</option>
+          <option value="tree" id="scope-tree">Aktueller Ordner mit Unterordnern</option>
+        </select></label>
+        <label>Zeitraum<select id="search-year">
+          <option value="">Alle Jahre</option>
+          <option value="custom">Eigener Zeitraum</option>
+        </select></label>
+        <div class="date-range" id="search-dates" hidden>
+          <label>Von<input type="date" id="search-from"></label>
+          <label>Bis einschließlich<input type="date" id="search-until"></label>
+        </div>
+        <p>Ohne Datum werden alle Jahre durchsucht.</p>
+        <p class="query-examples">Beispiele für die Suche<br><b>von:Meier angebot</b><br><b>betreff:"Projekt Berlin"</b><br><b>anhang:Rechnung.pdf</b></p>
+        <p id="search-error" role="alert" class="danger"></p>
+        <button id="search-apply" class="primary">Übernehmen</button>
+        <button id="search-reset" class="link">Bereich zurücksetzen</button>
+      </div>
+    </dialog>
+    <dialog id="signature-panel" class="panel" aria-labelledby="signature-title">
+      <header><h2 id="signature-title">Signaturen</h2><button aria-label="Schließen"><svg><use href="#close"/></svg></button></header>
+      <div id="signature-body" class="tool-body"></div>
+    </dialog>
+    <dialog id="account-panel" class="panel" aria-labelledby="tool-title">
+      <header><h2 id="tool-title"></h2><button aria-label="Schließen"><svg><use href="#close"/></svg></button></header>
+      <div id="tool-body" class="tool-body"></div>
+    </dialog>
+    <dialog id="contact-edit" class="panel" aria-labelledby="edit-title">
+      <header><h2 id="edit-title"></h2><button aria-label="Schließen"><svg><use href="#close"/></svg></button></header>
+      <div id="contact-fields" class="tool-body"></div>
+    </dialog>
+    <dialog id="contact-detail" class="panel" aria-labelledby="contact-title">
+      <header><h2 id="contact-title">Kontakt</h2><button aria-label="Kontakt schließen"><svg><use href="#close"/></svg></button></header>
+      <div id="contact-card"></div>
+    </dialog>
+    <dialog id="contact-picker" class="panel" aria-labelledby="picker-title">
+      <header><h2 id="picker-title">Empfänger auswählen</h2><button aria-label="Auswahl schließen"><svg><use href="#close"/></svg></button></header>
+      <div id="picker-tools" class="book-tools"></div>
+      <div id="picker-list" class="scroll"></div>
+      <button id="add-recipients" disabled>Übernehmen</button>
+    </dialog>
+    <dialog id="event-dialog" aria-label="Termin">
+      <header><h2 id="event-label">Termin</h2><button aria-label="Termin schließen"><svg><use href="#close"/></svg></button></header>
+      <div id="event-body"></div>
+    </dialog>
+    <dialog id="swipe-setup" aria-labelledby="swipe-title">
+      <header><h2 id="swipe-title">Wischgesten einrichten</h2><button aria-label="Später einrichten"><svg><use href="#close"/></svg></button></header>
+      <p id="swipe-account"></p>
+      <p class="swipe-help">Wischen zeigt eine Aktion an. Erst Antippen führt sie aus. Du kannst beide Richtungen später unter Einstellungen ändern.</p>
+      <div id="swipe-fields" class="swipe-fields"></div>
+      <p id="swipe-error" role="alert" hidden></p>
+      <button class="primary" id="swipe-save">Speichern</button>
+    </dialog>
+    <dialog id="mail-menu" aria-label="Nachrichtenaktionen">
+      <header><h2 id="mail-menu-title">Nachricht</h2><button aria-label="Menü schließen"><svg><use href="#close"/></svg></button></header>
+      <div id="mail-choices"></div>
+    </dialog>
+    <dialog id="drawer" aria-label="Mailordner">
+      <header>
+        <h2><span class="vig-mark" aria-hidden="true"></span>VIG Mobile</h2>
+        <button aria-label="Ordner schließen" autofocus><svg><use href="#close"/></svg></button>
+      </header>
+      <p id="account"></p>
+      <nav id="folders" aria-label="Ordner"></nav>
+      <nav id="calendars" aria-label="Kalender" hidden></nav>
+      <p id="sidebar-note" role="status" hidden></p>
+      <div class="drawer-actions">
+        <button id="settings" disabled><svg aria-hidden="true"><use href="#gear"/></svg>Einstellungen</button>
+        <button id="logout" aria-label="Abmelden" title="Abmelden" hidden><svg aria-hidden="true"><use href="#sign-out"/></svg></button>
+      </div>
+    </dialog>
+    <dialog id="sheet" aria-label="Filtern">
+      <header><h2>Filtern</h2><button aria-label="Filter schließen"><svg><use href="#close"/></svg></button></header>
+      <button data-filter="all">Alle E-Mails</button>
+      <button data-filter="unread">Ungelesen</button>
+      <button data-filter="flag">Gekennzeichnet</button>
+      <button data-filter="clip">Mit Anlagen</button>
+    </dialog>
+    <div id="notice" role="status" hidden></div>
+  </main>
+  <dialog id="install-help" class="panel" aria-labelledby="install-title">
+    <header><h2 id="install-title">App installieren</h2><button aria-label="Installationshilfe schließen"><svg><use href="#close"/></svg></button></header>
+    <p id="install-steps"></p>
+    <p>Die App öffnet die mobile Vorschau. Zum Abrufen deiner Daten brauchst du eine Internetverbindung.</p>
+    <button id="install-now" hidden>Jetzt installieren</button>
+  </dialog>
+  <section id="connection" hidden aria-label="Verbindung">
+    <p role="status">Verbindung mit grommunio wird hergestellt …</p>
+    <button class="primary" hidden>Erneut versuchen</button>
+  </section>
+  <section id="login-screen" hidden>
+    <button class="install-app" aria-label="App installieren" title="App installieren" hidden><svg><use href="#install"/></svg></button>
+    <div class="login-card">
+      <div class="login-brand">
+        <img src="/web/vig-mobile/icon-192.png" alt="">
+        <div><strong>VIG Mobile</strong><small>Community Edition</small></div>
+      </div>
+      <h1>Anmelden</h1>
+      <p>Deine E-Mails, Kontakte und Termine</p>
+      <template id="login-template">
+        <form id="login" method="post" action="../grommunio.php?service=authenticate" target="vig-session">
+          <label>Benutzername oder E-Mail<input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+          <label>Passwort<input type="password" name="password" autocomplete="current-password" required></label>
+          <label class="remember-name"><input id="remember-name" type="checkbox" autocomplete="off">Benutzernamen merken</label>
+          <label class="remember-name" hidden>
+            <input id="auto-login" type="checkbox" autocomplete="off" aria-describedby="auto-login-info">
+            <span>Automatisch anmelden<small id="auto-login-info">Mit Passwortmanager, nur auf privaten Geräten</small></span>
+          </label>
+          <button type="submit">Anmelden</button>
+        </form>
+        <iframe name="vig-session" hidden title="Anmeldeantwort" sandbox="allow-same-origin"></iframe>
+      </template>
+      <p id="login-note" role="status"></p>
+      <a href="../" target="_blank" rel="noopener noreferrer">Über grommunio Web anmelden ↗</a>
+      <button id="retry">Sitzung erneut prüfen</button>
+    </div>
+  </section>
+</body>
+</html>

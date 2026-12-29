@@ -1,0 +1,662 @@
+:root {
+  --primary: #00796b;
+  --active: #00675d;
+  --text: #192333;
+  --muted: #596778;
+  --line: #e5e9ef;
+  --pale: #e1f4ef;
+  --top: env(safe-area-inset-top, 0px);
+  --bottom: env(safe-area-inset-bottom, 0px);
+  color: var(--text);
+  background: #e8edf3;
+  font: 16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+* { box-sizing: border-box }
+body, h1, h2, p { margin: 0 }
+[hidden], .icons { display: none !important }
+button, input, textarea { font: inherit; color: inherit; border: 0; background: none; min-width: 0 }
+button, summary { cursor: pointer; touch-action: manipulation }
+button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 46px; min-width: 46px; padding: 0 10px;
+}
+button:active { background-color: #71859a1c }
+button:disabled { opacity: .43; cursor: default }
+:focus-visible { outline: 2px solid currentColor; outline-offset: -3px }
+svg { width: 23px; height: 23px; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; fill: none; flex: none }
+.up { transform: rotate(180deg) }
+main, #login-screen {
+  position: relative; margin: auto; max-width: 620px; height: 100vh; height: 100dvh;
+  background: white; box-shadow: 0 0 30px #21324812;
+}
+section { height: 100%; display: flex; flex-direction: column; min-width: 0 }
+.scroll { flex: 1; overflow: auto; overscroll-behavior: contain; padding-bottom: var(--bottom) }
+header {
+  background: var(--primary); color: white; display: flex; align-items: center; flex: none;
+  padding: var(--top) 6px 0; min-height: calc(58px + var(--top));
+}
+header h1, header h2 { font-size: 20px; font-weight: 600; flex: 1; padding-inline: 5px; min-width: 0 }
+h1, .ellipsis, .row-copy > span, .line strong {
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#query { background: white; color: var(--text); border-radius: 8px; padding: 8px 10px; margin-right: 7px; flex: 1 }
+.tabs { display: flex; gap: 18px; padding-inline: 17px 7px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 15px }
+.tabs button { padding: 0; min-height: 48px; font-weight: 500; gap: 6px }
+.tabs button[aria-pressed=true] { color: var(--active); font-weight: 600; box-shadow: inset 0 -3px }
+#unread-count { padding: 1px 6px; border-radius: 12px; font-size: 12px; background: var(--pale); color: var(--active); font-weight: 600 }
+#unread-count:empty { display: none }
+#filters { margin-left: auto; padding: 0 10px; font-size: 14px }
+#filters svg { width: 19px }
+#filters.active { color: var(--active) }
+#status, .note { padding: 22px 18px; color: var(--muted); text-align: center; font-size: 15px }
+#more { display: flex; margin: 5px auto; color: var(--active) }
+#mailbox:has(#compose:not([hidden])) .scroll { padding-bottom: calc(90px + var(--bottom)) }
+.day { padding: 6px 18px; color: #536274; background: #f5f7fa; font-size: 13px; font-weight: 600 }
+.row { display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 0 0 0 18px; text-align: left; position: relative }
+.row.unread::before { content: ''; width: 7px; height: 7px; position: absolute; top: 31px; left: 6px; background: var(--primary); border-radius: 50% }
+.avatar {
+  border-radius: 50%; width: 42px; height: 42px; flex: none; display: grid; place-items: center;
+  font-weight: 600; font-size: 15px; color: #285d9c; background: #ddecff;
+}
+.avatar[data-tone="1"] { color: #006d65; background: #cff2eb }
+.avatar[data-tone="2"] { color: #6740a2; background: #eae1fa }
+.avatar[data-tone="3"] { color: #984b1d; background: #ffe6d3 }
+.avatar[data-tone="4"] { color: #a33060; background: #fce0ec }
+.avatar[data-tone="5"] { color: #3e6176; background: #dcebf1 }
+.row .avatar { margin-top: 14px }
+.row-copy {
+  flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr);
+  border-bottom: 1px solid var(--line); padding: 11px 16px 13px 0; gap: 2px;
+}
+.line { display: flex; align-items: center; gap: 7px }
+.line strong { flex: 1; font-size: 17px; font-weight: 500 }
+.line svg { width: 16px; height: 16px; color: var(--muted); stroke-width: 2 }
+.line .marked { color: #cf453e; fill: #ffefee }
+time { white-space: nowrap; font-size: 13px; color: var(--muted) }
+.unread time { color: var(--active); font-weight: 600 }
+.unread strong, .unread .topic { font-weight: 650 }
+.topic { font-size: 15px }
+.snippet { color: var(--muted); font-size: 14px }
+#compose {
+  position: absolute; right: 18px; bottom: calc(20px + var(--bottom)); background: var(--primary); color: white;
+  padding-inline: 19px; min-height: 52px; border-radius: 27px; font-size: 15px; font-weight: 600;
+  box-shadow: 0 3px 12px #12457344;
+}
+#compose svg { width: 21px }
+dialog { border: none; color: inherit; padding: 0 0 var(--bottom); max-width: none; max-height: 100%; overscroll-behavior: contain }
+dialog::backdrop { background: #0e223c67 }
+#drawer { width: min(86%,335px); height: 100%; margin: 0 auto 0 max(0px, (100vw - 620px)/2) }
+#drawer header { padding-left: 14px }
+#drawer h2 { font-size: 22px; letter-spacing: -.5px }
+#account { padding: 17px 19px; color: var(--muted); overflow-wrap: anywhere; border-bottom: 1px solid var(--line); font-size: 14px }
+#folders { padding: 8px }
+#folders h2 { font-size: 14px; padding: 9px 10px; overflow-wrap: anywhere }
+#folders button, #sheet > button { display: flex; width: 100%; justify-content: flex-start; gap: 15px; min-height: 51px; padding: 0 12px; border-radius: 8px }
+#folders svg { color: var(--muted) }
+#folders button[aria-current=page], #sheet [aria-pressed=true] { background: var(--pale); color: var(--active); font-weight: 600 }
+#folders [aria-current=page] svg { color: inherit }
+#folders small, #sheet [aria-pressed=true] svg { margin-left: auto }
+#sheet { width: min(100%,620px); margin: auto auto 0; border-radius: 18px 18px 0 0; padding: 0 12px calc(13px + var(--bottom)) }
+#sheet header { background: white; color: inherit; padding: 0 0 0 7px; min-height: 60px }
+#sheet [aria-pressed=false] svg { display: none }
+article { padding: 0 19px; overflow-wrap: anywhere }
+#subject { font-size: 22px; line-height: 1.32; font-weight: 600; padding: 20px 0 17px; border-bottom: 1px solid var(--line) }
+#print-meta { display: none }
+.byline { display: flex; align-items: flex-start; gap: 12px; padding: 18px 0 }
+.byline time { margin-top: 3px }
+.sender-data { flex: 1; min-width: 0 }
+.sender-data strong { font-weight: 600 }
+details { font-size: 14px; color: var(--muted); white-space: pre-line }
+summary { color: var(--active); padding: 5px 0 9px; min-height: 38px }
+#body { white-space: pre-wrap; font-size: 17px; line-height: 1.55; padding-bottom: 30px }
+#attachments { background: #f4f7fb; border: 1px solid var(--line); border-radius: 9px; padding: 12px; margin-bottom: 21px; font-size: 14px; white-space: pre-line }
+#attachments summary { cursor:pointer; padding: 10px 0; color:var(--active) }
+#attachments svg { vertical-align: middle; margin-right: 8px; width: 19px }
+.note { text-align: left; background: #f4f7fb; padding: 12px 16px; font-size: 14px }
+footer { display: flex; border-top: 1px solid var(--line); padding-bottom: var(--bottom); color: var(--active) }
+footer button { flex: 1; font-size: 13px; flex-direction: column; gap: 3px; min-height: 65px; padding: 5px 1px }
+#notice { position: absolute; bottom: calc(145px + var(--bottom)); left: 50%; width: max-content; max-width: 90%; transform: translateX(-50%); background: #203047; color: white; padding: 10px 18px; border-radius: 8px }
+label { display: flex; align-items: center; gap: 12px; padding: 5px 15px; border-bottom: 1px solid var(--line); color: var(--muted) }
+label input { flex: 1; min-height: 44px; color: var(--text) }
+textarea { width: 100%; min-height: 45vh; resize: vertical; padding: 16px }
+#compose-info { overflow-wrap: anywhere }
+#send { padding: 0 11px; margin-right: 4px; background: white; color: var(--active); font-weight: 600; min-height: 38px; border-radius: 9px }
+#compose-error { color: #962513; padding: 12px 16px calc(12px + var(--bottom)); background: #fff3ef }
+#editor header button { font-size: 15px }
+@media (max-width: 355px) {
+  #editor.online header { padding-inline: 2px }
+  #editor.online header button { padding-inline: 6px }
+  #editor.online h1 { font-size: 17px }
+}
+#login-screen { justify-content: center; padding: 18px; overflow: auto }
+#login-screen { gap: 20px; text-align: center }
+#login-screen h1, #login-screen a { color: var(--active) }
+#retry { background: var(--primary); color: white; border-radius: 8px }
+@media (max-width: 355px) {
+  .tabs { gap: 11px; padding-left: 10px }
+  #filters { padding: 0 5px }
+  .row { gap: 9px }
+  .row-copy { padding-right: 11px }
+  header h1 { font-size: 18px }
+  footer button { font-size: 12px }
+}
+@media (orientation: landscape) and (max-height: 550px) {
+  main, #login-screen { max-width: none; padding-inline: env(safe-area-inset-left) env(safe-area-inset-right) }
+  #drawer { margin-left: 0; padding-left: env(safe-area-inset-left) }
+  header { min-height: 46px }
+  footer button { flex-direction: row; min-height: 46px }
+}
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+
+/* Gemeinsame Navigation für E-Mail, Kontakte und Kalender. */
+main { display: flex; flex-direction: column; overflow: hidden }
+main > section { flex: 1; min-height: 0; position: relative; overflow: hidden }
+#switcher {
+  flex: none; display: flex; border-top: 1px solid var(--line); background: white;
+  padding: 3px env(safe-area-inset-right) calc(3px + var(--bottom)) env(safe-area-inset-left);
+}
+#switcher button { flex: 1; min-height: 53px; flex-direction: column; gap: 2px; color: var(--muted); font-size: 12px }
+#switcher [aria-current=page] { color: var(--active); font-weight: 650 }
+#switcher [aria-current=page] svg { fill: var(--pale); stroke-width: 2 }
+#compose, #new-event { bottom: 16px }
+#notice { z-index: 4; width: max-content; max-width: 94%; font-size: 14px; padding: 12px 17px; box-shadow: 0 4px 18px #172b4038 }
+#notice:has(button) { padding: 2px 6px 2px 16px }
+#notice button { color: #7cf5d8; margin-left: 6px; font-weight: 600 }
+#settings, #mail-choices button {
+  display: flex; align-items: center; justify-content: flex-start; gap: 14px; min-height: 53px;
+  padding: 10px 20px; text-decoration: none; color: inherit; width: 100%; text-align: left; overflow-wrap: anywhere;
+}
+#settings { color: var(--active); flex: 1; min-height: 54px; font-weight: 550 }
+#calendars { padding: 4px 8px 14px }
+#calendars h2 { font-size: 15px; color: var(--muted); padding-left: 12px }
+#calendars .calendar-sort { color: var(--active); font-size: 14px }
+.calendar-line { display: flex; align-items: center; border-radius: 10px }
+.calendar-open { min-height: 60px; flex: 1; min-width: 0; text-align: left; justify-content: flex-start; gap: 12px; padding-block: 9px }
+.calendar-open span { min-width: 0; overflow-wrap: anywhere }
+.calendar-open strong, .calendar-open small { display: block }
+.calendar-open small { color: var(--muted); font-size: 13px; margin-top: 2px }
+.calendar-line:has([aria-current=page]) { background: var(--pale) }
+#calendars [aria-current=page], #calendars .sort-step:enabled { color: var(--active) }
+#calendars .calendar-eye { flex: none; color: var(--muted); border-radius: 50% }
+.calendar-eye svg { width: 21px; height: 21px }
+.hidden-calendars { border-top: 1px solid var(--line); margin-top: 12px }
+.hidden-calendars summary { padding: 14px 12px; font-size: 15px; font-weight: 600; color: var(--active) }
+.hidden-calendars .calendar-line { color: var(--muted) }
+#calendars .sort-row { height: 60px; font-size: 14px }
+#calendars .sort-grip { flex: none; color: var(--muted) }
+#mail-menu, #event-dialog, #swipe-setup, .panel {
+  width: min(100%,620px); margin: auto auto 0; border-radius: 20px 20px 0 0;
+  padding-bottom: calc(15px + var(--bottom)); max-height: 95dvh;
+}
+#mail-menu header, #event-dialog header, #swipe-setup header, .panel header { background: white; color: var(--text); padding: 0 9px 0 14px; border-bottom: 1px solid var(--line) }
+.swipe { overflow: hidden; position: relative; isolation: isolate }
+.swipe .row { touch-action: pan-y pinch-zoom; background-color: white }
+.swipe .row:active { background-color: #f3f8fc }
+.swipe-action {
+  position: absolute; inset: 0 auto 0 0; width: var(--action-width); color: white; background: #097866;
+  flex-direction: column; font-size: 13px; padding: 0 4px; font-weight: 600; pointer-events: none;
+}
+.swipe.revealed .swipe-action { z-index: 1; pointer-events: auto }
+.swipe-action > * { pointer-events: none }
+.swipe-action.swipe-left { inset: 0 0 0 auto }
+.swipe-action .ellipsis { display: block; max-width: 94px }
+.swipe-action.wastebasket { background: #bd3239 }
+.swipe-action.move, .swipe-action.target, .swipe-action.setup { background: var(--active) }
+.swipe-action.read { background: #5b4aa4 }
+.swipe-action.flag { background: #b3610e }
+.swipe-action:active { filter: brightness(.9) }
+#calendar .monthbar { display: flex; justify-content: space-between; padding-inline: 8px; align-items: center }
+#prev-month svg, #next-month svg { width: 20px; color: var(--active) }
+#next-month svg { transform: rotate(180deg) }
+#month { font-size: 17px; font-weight: 600 }
+#month::after { content: ""; width: 7px; height: 7px; border: solid var(--muted); border-width: 0 1.8px 1.8px 0; transform: rotate(45deg); margin: -4px 0 0 4px }
+#month[aria-expanded=true]::after { transform: rotate(225deg); margin-top: 4px }
+#dates, #weekdays { display: grid; grid-template-columns: repeat(7, 1fr); margin: 0 5px 8px }
+#weekdays { text-align: center; color: var(--muted); font-size: 13px; margin-bottom: 4px }
+#dates button {
+  min-width: 0; min-height: 44px; padding: 0; position: relative; font-size: 15px; font-variant-numeric: tabular-nums;
+}
+#dates button.outside { color: #8895a4 }
+#dates [aria-current=date] { color: var(--active); font-weight: 700; background: radial-gradient(circle, var(--pale) 18px, transparent 19px) }
+#dates button[aria-pressed=true] { color: white; background: radial-gradient(circle, var(--primary) 18px, transparent 19px); font-weight: 600 }
+#calendar header h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.view-choice { padding: 0; border: 0; display: flex; align-items: center; position: relative; margin-inline: 3px 6px }
+.view-choice::after { content: ""; pointer-events: none; position: absolute; right: 12px; top: 17px; width: 6px; height: 6px; border: solid white; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg) }
+#calendar-view { appearance: none; background: #ffffff21; color: white; border: 1px solid #ffffff70; border-radius: 12px; font-family: inherit; font-weight: 600; font-size: 14px; height: 44px; padding: 0 26px 0 10px; text-align: center }
+#calendar-view option { color: var(--text); background: white }
+@media (max-width: 375px) {
+  #calendar header button { min-width: 40px; padding-inline: 4px; font-size: 14px }
+  #calendar header h1 { font-size: 16px; padding-inline: 0 }
+  #month { font-size: 15px; padding-inline: 0 }
+}
+.busy-colors { position: absolute; top: calc(50% + 10px); display: flex; gap: 2px }
+.busy-colors i { width: 6px; height: 6px; border-radius: 50%; box-shadow: 0 0 0 1px white, inset 0 0 0 1px #0001 }
+#day-heading, .agenda-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 12px; padding-block: 10px; font-size: 14px; color: #43536b }
+#day-heading small, .agenda-heading small { font-size: 12px; font-weight: 400 }
+#agenda { padding: 0 12px 90px }
+.agenda-heading { margin: 16px -12px 0 }
+#agenda .empty { color: var(--muted); text-align: center; padding: 20px 8px }
+.appointment { display: flex; width: 100%; padding: 0; text-align: left; gap: 8px; margin-block: 10px; align-items: flex-start }
+.appointment time { width: 74px; white-space: pre-line; font-size: 14px; line-height: 1.55; flex: none; padding: 9px 0 0 3px; font-variant-numeric: tabular-nums }
+.appointment > span, .week-entry {
+  border-radius: 9px; border-left: 5px solid var(--event-color); background: #edf5fd;
+  background: color-mix(in srgb,var(--event-color) 17%,white);
+  min-width: 0; overflow-wrap: anywhere;
+}
+.appointment > span { flex: 1; min-height: 48px; padding: 9px 12px }
+.appointment:active > span, .week-entry:active { filter: brightness(.94) }
+.category-list { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 7px }
+.category { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 12px; font-size: 13px; max-width: 100%; overflow-wrap: anywhere; background: var(--event-color); color: var(--event-ink); box-shadow: inset 0 0 0 1px #0002 }
+.category i { width: 11px; height: 11px; flex: none; border-radius: 50%; box-shadow: inset 0 0 0 1px #0002, 0 0 0 1px currentColor }
+.event-heading { border-radius: 12px; padding: 14px; background: var(--pale) }
+.appointment.categorized > span, .week-entry.categorized, .event-heading.categorized {
+  background: var(--event-color); color: var(--event-ink); border-color: #0002;
+}
+.appointment.categorized small { color: inherit }
+.appointment .category { background: white; color: var(--text); box-shadow: 0 1px 2px #0001 }
+.appointment .category i { box-shadow: inset 0 0 0 1px #0002 }
+.appointment strong, .appointment small { display: block }
+.appointment small { color: #40526a; font-size: 14px; padding-top: 3px }
+
+/* Keep all seven columns aligned, with room for overlapping appointments. */
+#calendar[data-view=week] #agenda-scroll { display: flex; flex-direction: column; flex: 1; min-height: 0 }
+#calendar[data-view=week] #calendar-grid { overflow: auto; overscroll-behavior: contain; flex: 1; --hour: 88px; padding-bottom: 76px }
+#calendar[data-view=week] #dates, #week-events { display: grid; grid-template-columns: var(--week-columns,46px repeat(7,minmax(99px,1fr))); margin: 0 }
+#calendar[data-view=week] #dates { position: sticky; top: 0; z-index: 3 }
+#calendar[data-view=week] #dates button { touch-action: auto; background: white; border-bottom: 1px solid var(--line); border-left: 1px solid var(--line); font-size: 17px }
+#calendar[data-view=week] #dates button small { font-size: 13px }
+#calendar[data-view=week] #dates button[aria-pressed=true] { color: white; background: var(--primary) }
+#week-events .week-key, #dates .week-key { position: sticky; left: 0; z-index: 2; background: white; font-size: 12px; color: var(--muted); text-align: center; white-space: pre-line; padding: 5px 0; border-bottom: 1px solid var(--line) }
+#week-events .hours { padding: 0; border: none; z-index: 1 }
+.hours time { display: block; height: var(--hour); padding-top: 3px; font-size: 11px; font-variant-numeric: tabular-nums }
+.week-column, .all-day { position: relative; border-left: 1px solid var(--line); min-width: 0 }
+.all-day, #week-events .week-key:not(.hours) { position: sticky; top: 44px; z-index: 1; background: white; max-height: 100px; overflow-y: auto; border-bottom: 1px solid var(--line) }
+#week-events .week-key:not(.hours) { z-index: 2 }
+.all-day { padding: 3px 2px }
+.week-column { background: repeating-linear-gradient(to bottom,#dee6ee 0 1px,transparent 1px calc(var(--hour)/2),#e8eef5 calc(var(--hour)/2) calc(var(--hour)/2 + 1px),transparent calc(var(--hour)/2 + 1px) var(--hour)),#f6f8fb; height: calc(24 * var(--hour)) }
+.week-column.selected { background-color: #e8f3ff }
+.work-hours { position: absolute; inset-inline: 0; background: #ffffff88 }
+.week-entry { text-align: left; border-radius: 6px; padding: 4px 5px; font-size: 13px; line-height: 1.28; display: block; min-height: 0; overflow: hidden; border-left-width: 4px }
+.week-column .week-entry { position: absolute; margin-left: 1px }
+.week-entry strong { display: block; font-weight: 600; hyphens: auto }
+.week-entry.short strong { white-space: nowrap; text-overflow: ellipsis; overflow: hidden }
+.week-entry time { display: block; font-size: 11px; white-space: nowrap }
+.all-day .week-entry { width: 100%; min-height: 42px; margin-bottom: 2px }
+@media (min-width: 700px) and (min-height: 560px) and (pointer: coarse) {
+  main, #login-screen { max-width: 1080px }
+  #drawer { margin-left: max(0px,(100vw - 1080px)/2) }
+  #calendar:not([data-view=week]) #agenda-scroll { display: grid; grid-template-columns: minmax(320px, .95fr) 1.05fr; grid-template-rows: auto auto 1fr; overflow: hidden }
+  #calendar:not([data-view=week]) .monthbar { grid-area: 1/1; margin-top: 8px }
+  #calendar:not([data-view=week]) #calendar-grid { grid-area: 2/1/4; overflow: auto }
+  #calendar:not([data-view=week]) #day-heading { grid-area: 1/2; align-self: stretch }
+  #calendar:not([data-view=week]) #agenda { grid-area: 2/2/4; overflow: auto; border-left: 1px solid var(--line) }
+}
+#new-event { position: absolute; right: 16px; border-radius: 28px; padding: 0 18px; box-shadow: 0 4px 13px #14456c35 }
+#new-event, .primary, #login button { color: white; background: var(--primary); font-weight: 600 }
+#event-body { padding: 20px; overflow-wrap: anywhere }
+#event-body label { padding: 7px 0 }
+#event-body label input { max-width: 72%; margin-left: auto }
+#event-body h2 { font-size: 22px; margin-bottom: 12px }
+#event-body p { margin-block: 5px }
+#event-body button { width: 100%; margin-top: 12px; border-radius: 9px }
+.danger { color: #b3282e }
+#login-screen { background: linear-gradient(165deg, #e4f2ff, #fff 52%); justify-content: safe center; align-items: center; text-align: left; padding: calc(35px + var(--top)) 26px calc(24px + var(--bottom)) }
+.login-card { width: 100%; max-width: 365px }
+.login-brand { width: min(230px, 85%); margin-bottom: 30px }
+.login-brand svg { display: block; width: 100%; height: auto; stroke: none }
+#login-screen h1 { font-size: 30px; color: var(--text); margin-bottom: 5px }
+.login-card p { color: var(--muted); margin: 0 0 20px }
+#login label { display: block; padding: 0; font-size: 14px; margin-bottom: 17px; border: none; font-weight: 500; color: var(--text) }
+#login input { display: block; padding: 12px; border: 1px solid #becbdb; border-radius: 9px; width: 100%; background: white; font-size: 17px; margin-top: 7px }
+#login input:focus { outline-color: var(--primary) }
+#login .remember-name { display: flex; gap: 10px; min-height: 44px; margin: -8px 0 10px; cursor: pointer }
+#login .remember-name input { flex: none; width: 21px; height: 21px; min-height: 0; margin: 0; padding: 0; accent-color: var(--primary) }
+#auto-login-info { display: block; font-size: 13px; font-weight: 400; color: var(--muted); margin: 2px 0 5px }
+#login button, #retry, #login-screen a { display: flex; align-items: center; justify-content: center; min-height: 48px; width: 100%; border-radius: 9px }
+#login-screen a, #retry { font-size: 15px; background: transparent; color: var(--active); text-decoration: none }
+#login-screen a { border: 1px solid #bad3ed }
+#login-note { margin: 12px 0; color: #a43222; font-size: 14px }
+@media (max-width: 375px) {
+  #reader header button { min-width: 44px; padding-inline: 6px }
+  #agenda { padding-inline: 12px }
+  .appointment time { width: 71px }
+}
+@media (max-height: 590px) {
+  #switcher button { flex-direction: row; gap: 8px; min-height: 44px }
+  #login-screen { padding-block: 18px }
+  .login-brand { margin-bottom: 14px }
+}
+@keyframes enter-view { from { opacity: .35; transform: translateX(24px) } }
+@keyframes rise { from { opacity: .4; transform: translateY(28px) } }
+@keyframes slide-drawer { from { transform: translateX(-100%) } }
+@keyframes fade { from { opacity: 0 } }
+@media (prefers-reduced-motion: no-preference) {
+  #reader:not([hidden]), #calendar:not([hidden]) { animation: enter-view .19s ease-out }
+  #mailbox:not([hidden]), #notice:not([hidden]), dialog[open]::backdrop { animation: fade .15s ease-out }
+  #drawer[open] { animation: slide-drawer .21s cubic-bezier(.2,.8,.2,1) }
+  dialog[open]:not(#drawer), #editor:not([hidden]), .login-card { animation: rise .2s ease-out }
+  .swipe:not(.dragging) .row { transition: transform .18s ease-out }
+  #dates button, #switcher button { transition: color .12s ease }
+  #compose:active, #new-event:active { transform: scale(.96) }
+}
+#dates button { touch-action: pan-y pinch-zoom }
+@media (max-height: 650px) {
+  #new-event { min-width: 46px; width: 46px; padding: 0; gap: 0; font-size: 0 }
+}
+
+/* The drawer keeps the settings button reachable even with large hierarchies. */
+#drawer[open] { display: flex; flex-direction: column; overflow: hidden; max-height: 100dvh; width: min(91%, 365px) }
+#drawer header, #account, .drawer-actions { flex: none }
+#account { padding-block: 12px; max-height: 55px; overflow: auto }
+.drawer-actions { display: flex; align-items: center; border-top: 1px solid var(--line); padding-right: 6px }
+#sidebar-note { font-size: 13px; padding: 8px 14px; background: #fff3da }
+#folders, #calendars { min-height: 0; flex: 1; overflow: auto; overscroll-behavior: contain }
+#folders { padding: 4px 8px 14px; overflow-anchor: none }
+#folders button { min-width: 44px; min-height: 46px; gap: 8px; padding: 0; width: auto; flex: none; justify-content: center }
+#folders h2 { color: var(--muted); font-weight: 600; font-size: 13px; padding: 10px 12px }
+#folders svg { width: 21px; height: 21px }
+.account-bar, .folder-line, .sort-row, .stars-title { display: flex; align-items: center }
+.account-bar { justify-content: space-between; margin-block: 3px }
+#folders .account-sort { color: var(--active); font-size: 14px; padding-inline: 12px }
+#folders .store-toggle {
+  width: 100%; justify-content: flex-start; padding-inline: 12px; font-weight: 630;
+  font-size: 15px; background: #f3f6fa; gap: 11px; margin-block: 3px;
+}
+#folders .store-toggle svg, #folders .branch svg { width: 19px; height: 19px }
+#folders [aria-expanded=false] svg { transform: rotate(-90deg) }
+.folder-line { border-radius: 9px }
+.folder-line[data-depth="1"] { padding-left: 18px }
+.folder-line[data-depth="2"] { padding-left: 36px }
+.folder-line[data-depth="3"] { padding-left: 48px }
+#folders .folder-open { flex: 1; min-width: 0; justify-content: flex-start; padding-left: 12px; gap: 10px; text-align: left; min-height: 50px }
+#folders .branch + .folder-open { padding-left: 0 }
+#folders .folder-text { display: flex; flex-direction: column; flex: 1; min-width: 0; padding-block: 6px }
+#folders .folder-text small { font-size: 12px; font-weight: 400; color: var(--muted); margin: 0 }
+#folders .folder-count { font-size: 13px; font-weight: 650; color: var(--active) }
+#folders .folder-star svg, #folders .stars-title svg { width: 19px; height: 19px; color: #8694a7; stroke-width: 1.65 }
+#folders .folder-star[aria-pressed=true] svg, #folders .stars-title svg { color: #ad6800; fill: #ffbf30 }
+.stars-title { gap: 10px }
+.stars-title ~ .account-bar { border-top: 1px solid var(--line); margin-top: 9px }
+.folder-line:has([aria-current=page]) { background: var(--pale) }
+#folders .folder-open[aria-current=page] svg { color: var(--active) }
+#folders .folder-open[aria-current=page] { background: transparent }
+.sort-hint { color: var(--muted); font-size: 14px; margin: 0 12px 12px }
+.sort-row { background: white; border-bottom: 1px solid var(--line); min-height: 58px; position: relative }
+.sort-row .ellipsis { flex: 1 }
+.sort-grip { display: grid; place-items: center; width: 46px; height: 54px; touch-action: none; user-select: none; cursor: grab }
+.sort-row.moving { z-index: 1; border-radius: 8px; background: var(--pale); box-shadow: 0 4px 14px #29507126 }
+#folders .sort-step:not(:disabled) svg { color: var(--primary) }
+#preferences { background: #f3f6fa }
+#prefs-save { font-weight: 600; font-size: 15px }
+#prefs-scroll { padding: 14px 14px calc(22px + var(--bottom)); overflow-anchor: none }
+.pref-search { padding: 0 12px; gap: 8px; border: 0; border-radius: 11px; background: white }
+.pref-search svg { width: 20px }
+.pref-search input { font-size: 16px; width: 100%; min-height: 46px }
+#prefs-info, .pref-block p, #prefs-empty { margin: 11px 5px 0; font-size: 14px; color: var(--muted) }
+#prefs-empty { text-align: center; padding-top: 20px }
+#prefs-retry, #prefs-reset { color: var(--active); font-size: 15px; width: 100%; margin-top: 14px }
+#prefs-error { background: #fff3ed; color: #a3391c; font-size: 14px; padding: 12px 15px calc(12px + var(--bottom)) }
+.pref-block { margin-top: 20px }
+.pref-block h2 { font-size: 14px; margin: 0 5px 8px; color: var(--active); font-weight: 600 }
+.pref-block p { margin: 0 5px 10px }
+.pref-block details { background: white; color: var(--text); white-space: normal; font-size: 16px; overflow: hidden }
+.pref-block details:not(details:not([hidden]) ~ details) { border-top-left-radius: 12px; border-top-right-radius: 12px }
+.pref-block details:not(:has(~ details:not([hidden]))) { border-bottom-left-radius: 12px; border-bottom-right-radius: 12px }
+.pref-block details:not([hidden]) ~ details { border-top: 1px solid var(--line) }
+.pref-block summary { display: flex; padding: 13px 12px; gap: 12px; align-items: center; color: var(--text); font-weight: 570; list-style: none }
+.pref-block summary::-webkit-details-marker { display: none }
+.pref-block summary span { min-width: 0; flex: 1 }
+.pref-block summary small { display: block; font-size: 13px; color: var(--muted); font-weight: 400; margin-top: 2px }
+.pref-block summary svg:first-child { width: 37px; height: 37px; padding: 8px; border-radius: 11px; background: var(--pale); color: var(--active) }
+.pref-block summary svg:last-child { width: 18px; color: var(--muted); transform: rotate(-90deg) }
+.pref-block details[open] summary svg:last-child { transform: none }
+.pref-block details[open] summary { color: var(--active) }
+.pref-row {
+  border-top: 1px solid var(--line); margin: 0 14px; display: flex; align-items: center; justify-content: space-between;
+  min-height: 57px; padding-block: 6px; gap: 8px; font-size: 15px; overflow-wrap: anywhere;
+}
+.pref-row label { padding: 0; align-self: stretch; flex: 1; border: 0; color: inherit; cursor: pointer }
+.pref-value { text-align: right; color: var(--muted); max-width: 53% }
+.pref-row select, .pref-row input {
+  min-height: 44px; font-size: 16px; color: var(--active); background: transparent; border: 0; min-width: 0; max-width: 56%; text-align: right;
+}
+.pref-row input[type=number] { width: 80px; padding: 0 9px; background: #f4f7fb; border-radius: 8px }
+.pref-row input[role=switch] {
+  flex: none; width: 46px; height: 44px; appearance: none; position: relative; margin: 0; cursor: pointer;
+}
+.pref-row input[role=switch]::before, .pref-row input[role=switch]::after {
+  content: ""; position: absolute; top: 9px; left: 0; width: 46px; height: 26px; background: #93a2b3; border-radius: 20px;
+}
+.pref-row input[role=switch]::after { top: 12px; left: 3px; width: 20px; height: 20px; background: white; box-shadow: 0 1px 3px #15263635 }
+.pref-row input:checked::before { background: var(--primary) }
+.pref-row input:checked::after { transform: translateX(20px) }
+.pref-row:has(.workdays) { flex-direction: column; align-items: stretch; padding-block: 12px }
+.workdays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px }
+.workdays button { min-width: 0; padding: 0; border-radius: 9px; font-size: 14px; background: #f3f6fa }
+.workdays [aria-pressed=true] { color: white; background: var(--primary); font-weight: 600 }
+.compact .row-copy { padding-block: 6px; gap: 0 }
+.compact .row .avatar { width: 34px; height: 34px; margin-top: 8px; font-size: 13px }
+.compact .appointment { padding-block: 8px }
+main:not(.highlight-unread) .row.unread::before { display: none }
+main:not(.highlight-unread) .unread time { color: var(--muted) }
+#weekdays .workday { color: var(--text); font-weight: 650 }
+@media (prefers-reduced-motion: no-preference) {
+  #preferences:not([hidden]) { animation: enter-view .19s ease-out }
+  .pref-row input::after, .pref-block summary svg:last-child, .sort-row:not(.moving) { transition: transform .16s ease }
+  .pref-row input::before { transition: background .16s ease }
+  .pref-block details[open] .pref-row { animation: fade .15s ease-out }
+}
+
+/* First swipe and the settings page use the same direction controls. */
+#swipe-setup { padding-inline: 20px; padding-bottom: calc(20px + var(--bottom)) }
+#swipe-setup header { padding: 0; min-height: 64px }
+#swipe-title { padding: 0; font-size: 19px }
+#swipe-account { font-size: 16px; font-weight: 600; color: var(--active); margin: 15px 0 5px; overflow-wrap: anywhere }
+.swipe-help, .gesture-pair p { font-size: 14px; color: var(--muted); line-height: 1.45 }
+#swipe-save { width: 100%; margin-top: 18px; border-radius: 12px }
+#swipe-error { margin-top: 8px; color: #a3391c; font-size: 14px }
+.swipe-fields { display: block; padding-block: 10px 0 }
+.pref-row.swipe-fields { padding-bottom: 12px }
+.gesture-pair { display: grid; gap: 10px; grid-template-columns: minmax(0,1fr) }
+.gesture-pair label { display: block; padding: 10px 12px 4px; background: #f3f6fa; border-radius: 12px; border: 0; min-width: 0 }
+.gesture-pair label > span { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 14px; font-weight: 550 }
+.gesture-pair svg { width: 19px; height: 19px; color: var(--active) }
+.gesture-right svg { transform: rotate(180deg) }
+.swipe-fields select { width: 100%; max-width: 100%; text-align: left; min-height: 44px; margin: 0; padding: 0; border: 0; font-size: 16px; background: transparent; color: var(--text); text-overflow: ellipsis }
+.swipe-fields .gesture-account { font-weight: 600; color: var(--active); margin-bottom: 8px }
+.use-swipes { color: var(--active); font-weight: 550; background: var(--pale); border-radius: 10px }
+.pref-block .gesture-pair p { margin: 0 }
+
+/* Composer tools stay in the scrollable area above the on-screen keyboard. */
+.recipient-line { display: flex; align-items: center; border-bottom: 1px solid var(--line) }
+.recipient-line label { flex: 1; min-width: 0; border: 0; padding-right: 0 }
+#recipient-toggle { min-width: 52px; min-height: 52px; padding: 0 14px; gap: 5px; color: var(--active) }
+#recipient-toggle[aria-expanded=true] svg { transform: rotate(180deg) }
+#copy-count:empty { display: none }
+#copy-count { font-size: 13px; font-weight: 600; padding: 2px 6px; border-radius: 12px; background: var(--pale) }
+@media (prefers-reduced-motion: no-preference) {
+  #recipient-toggle svg { transition: transform .16s ease }
+  #extra-recipients:not([hidden]) { animation: fade .15s ease-out }
+}
+#compose-tools { display: flex; padding: 2px 8px; align-items: center; gap: 2px; color: var(--active); border-bottom: 1px solid var(--line) }
+#compose-tools button { font-size: 14px; padding: 0 8px; gap: 5px; border-radius: 9px }
+#compose-tools svg { width: 20px; height: 20px }
+#compose-tools #rich-mode { margin-left: auto; font-size: 18px; font-weight: 600 }
+#rich-mode[aria-pressed=true] { background: var(--pale) }
+#editor-status { font-size: 14px; padding: 8px 14px; color: var(--muted) }
+#outgoing-files:not(:empty) { padding: 8px 12px; max-height: 165px; overflow: auto; border-bottom: 1px solid var(--line) }
+.outgoing-file { display: flex; align-items: center; background: #f0f5fa; gap: 9px; border-radius: 10px; padding-left: 12px; font-size: 14px }
+.outgoing-file + .outgoing-file { margin-top: 5px }
+.outgoing-file svg { color: var(--active); width: 19px }
+.outgoing-file small { color: var(--muted); margin-left: auto; white-space: nowrap }
+.outgoing-file button { padding: 0 }
+#formatted { width: 100%; min-width: 0 }
+#formatted .tox.tox-tinymce { border: none; border-radius: 0 }
+#formatted .tox .tox-tbtn { min-height: 39px }
+#formatted .tox .tox-toolbar__group { padding: 0 4px }
+@media (max-width: 360px) {
+  #compose-tools button { padding: 0 5px; font-size: 13px }
+  #compose-tools { padding-inline: 5px }
+}
+#formatted .tox .tox-toolbar__overflow { max-height: min(185px, 42dvh); overflow-y: auto; overscroll-behavior: contain }
+#formatted .tox .tox-toolbar__group { max-width: 100%; flex-wrap: wrap }
+#formatted .tox .tox-toolbar__primary, #formatted .tox .tox-toolbar__overflow { background-image: none; row-gap: 4px }
+#formatted .tox .tox-toolbar__overflow--open { padding-block: 4px 8px; border-top: 1px solid var(--line) }
+
+/* Installation and contact books */
+.install-app svg { width: 20px; height: 20px }
+#login-screen .install-app { position: absolute; top: var(--top); right: 6px; color: var(--active) }
+#install-help p { margin: 16px 21px; line-height: 1.5 }
+#install-help p + p { font-size: 14px; color: var(--muted) }
+#contacts header { padding-left: 13px }
+.book-tools { padding: 2px 15px 12px; border-bottom: 1px solid var(--line); background: white }
+.book-tools select {
+  display: block; width: 100%; min-height: 44px; padding: 0 2px; text-overflow: ellipsis;
+  font: inherit; font-size: 16px; color: var(--active); font-weight: 550; background: transparent; border: 0;
+}
+.book-tools label { gap: 7px; padding: 0 11px; background: #f0f3f7; border-radius: 12px; border: none }
+.book-tools select[hidden] + label { margin-top: 10px }
+.book-tools svg { width: 19px }
+.book-tools input { width: 100%; font-size: 16px }
+.book-tools input:focus-visible { outline: none }
+.book-tools label:focus-within { box-shadow: inset 0 0 0 2px var(--active) }
+.contact-note { font-size: 15px; color: var(--muted); text-align: center; padding: 26px 15px }
+.contact-letter {
+  background: #f5f7fb; font-size: 14px; font-weight: 600; padding: 4px 19px;
+  position: sticky; top: 0; color: var(--active);
+}
+.person { width: 100%; text-align: left; gap: 12px; padding: 0 16px }
+.person-copy { display: flex; flex-direction: column; flex: 1; min-width: 0; padding: 10px 0; border-bottom: 1px solid var(--line) }
+.person-copy strong { font-weight: 550 }
+.person-copy span { color: var(--muted); font-size: 14px }
+.person-copy > * { overflow-wrap: anywhere }
+#contact-card { text-align: center; overflow-wrap: anywhere; padding: 20px 20px 5px }
+#contact-card .avatar { margin: auto; width: 66px; height: 66px; font-size: 24px }
+#contact-card h3 { margin: 10px 0 4px; font-size: 21px }
+#contact-card p { color: var(--muted); margin: 0 0 14px }
+.contact-action {
+  width: 100%; display: flex; align-items: center; gap: 14px; padding: 16px 4px; border-top: 1px solid var(--line);
+  text-align: left; color: var(--active); text-decoration: none; justify-content: flex-start;
+}
+#contact-picker[open] { display: flex; flex-direction: column; height: min(85dvh,780px); padding-bottom: var(--bottom) }
+#picker-list { padding: 0 }
+#picker-list .person > svg { color: transparent; border: 1px solid #aebccd; border-radius: 50%; padding: 2px }
+#picker-list [aria-pressed=true] > svg { color: white; background: var(--active); border-color: var(--active) }
+#picker-list [aria-pressed=true] { background: var(--pale) }
+#add-recipients, #install-now { background: var(--active); color: white; border-radius: 12px; margin: 10px 16px; font-weight: 600; width: calc(100% - 32px) }
+[data-book] { color: var(--active); min-height: 50px }
+.address-options { max-height: min(33dvh,240px); overflow: auto; overscroll-behavior: contain; border-bottom: 1px solid var(--line); background: #f9fbfe }
+.address-options [aria-selected=true] { background: #ddecff }
+.address-options .avatar { width: 36px; height: 36px; font-size: 14px }
+@media (max-width: 360px) {
+  #list-bar { padding-inline: 1px }
+  #list-bar button { min-width: 42px; padding-inline: 6px }
+  .recipient-line label { padding-left: 10px; gap: 6px }
+  #recipient-toggle { min-width: 42px; padding-inline: 8px }
+}
+@media (max-height: 470px) {
+  #contact-picker[open] { height: 100dvh; max-height: 100dvh; border-radius: 0 }
+  .book-tools { display: flex; gap: 6px; padding: 4px 10px }
+  .book-tools select { width: 34% }
+  .book-tools label { flex: 1; min-width: 0 }
+  #add-recipients { margin-block: 4px }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #contacts:not([hidden]), .address-options { animation: fade .15s ease-out }
+}
+
+/* Reader, mailbox search and account tools */
+#html-mail { overflow: auto; margin: 4px 0 24px; padding: 2px 0; font-size: 16px; isolation: isolate; contain: content }
+#mail-display { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--line); margin-bottom: 14px }
+.format-note { font-size: 13px; color: var(--muted); padding: 4px 0 10px }
+#mail-display button, .file-row button, .file-row a, #file-view a { font-size: 14px; color: var(--active); text-decoration: none }
+.file-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px }
+.file-row + .file-row { border-top: 1px solid #dfe6f0; margin-top: 8px; padding-top: 12px }
+.file-row span { flex-basis: 100%; overflow-wrap: anywhere; font-weight: 600 }
+.file-row a, #file-view a { display: inline-flex; min-height: 44px; align-items: center }
+#file-view img { width: 100%; max-height: 65dvh; object-fit: contain }
+#file-view pre, .event-notes { white-space: pre-wrap; overflow-wrap: anywhere }
+#file-name { overflow-wrap: anywhere; font-size: 16px }
+#sender-line select { font: inherit; flex: 1; background: white; border: 0; min-width: 0; min-height: 44px; color: var(--text) }
+#whole-search { font-size: 14px; padding-inline: 5px }
+.result-folder { color: var(--active); font-size: 13px }
+#logout { color: var(--muted); width: 48px; height: 48px; border-radius: 50%; flex: none }
+#account-tools { background: white; border-radius: 12px; margin-top: 14px; overflow: hidden }
+#account-tools button { width: 100%; padding-inline: 15px; color: var(--active); justify-content: space-between }
+#account-tools button::after { content: '›'; font-size: 22px }
+#account-tools button + button { border-top: 1px solid var(--line) }
+.tool-body { padding: 12px 18px 20px; overflow-wrap: anywhere }
+.tool-body p { margin: 10px 0 }
+.tool-body label { padding: 9px 0; display: block; font-size: 14px }
+.tool-body label:has(input[type=checkbox]) { display: flex; justify-content: space-between; min-height: 50px }
+.tool-body input:not([type=checkbox]), .tool-body select, .tool-body textarea, #event-body textarea {
+  display:block; font-size: 16px; background:#f3f6fa; border-radius:8px;
+  min-height:44px; width:100%; margin-top:5px; padding:9px; color:var(--text); max-width:100%;
+}
+.tool-body textarea, #event-body textarea { min-height: 106px }
+.tool-body input[type=checkbox], #event-body input[type=checkbox] { flex:none; width:23px; height:23px; min-height:23px; accent-color:var(--active) }
+.tool-body > button, #contact-card .primary { width:100%; border-radius:10px; margin-top:12px }
+.tool-body .primary, #contact-card .primary, #event-body .primary { background: var(--active); color: white; font-weight:600 }
+.tool-body .danger { color:#b3282e }
+.rule { padding: 10px 0; border-bottom:1px solid var(--line) }
+.rule summary { padding: 12px 0; font-weight:550; cursor:pointer }
+.rule button { padding: 10px 8px; color: var(--active); min-height:44px }
+.rule p { color:var(--muted); font-size:14px }
+#event-body input { width: 54%; font-size:16px }
+#event-body label:has(input[type=datetime-local]) { display:block }
+#event-body label input[type=datetime-local] { display:block; max-width:100%; width:100% }
+
+#search-controls { display:flex; gap:8px; padding: 5px 12px; background:#f6f9fd }
+#search-controls button { font-size: 13px; font-weight:550; min-width:0; color:var(--active); min-height:40px; padding-inline:10px; background:white; border:1px solid #dfe7f3; border-radius:12px }
+#search-summary { flex:1; justify-content:space-between; text-align:left; overflow-wrap:anywhere }
+#search-summary::after { content:""; width:6px; height:6px; flex:none; border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:rotate(45deg) translateY(-2px) }
+#search-order { flex:none }
+.date-range { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr)); gap:0 10px }
+.date-range input { min-width:0 }
+#search-options p { font-size:14px }
+.query-examples { line-height:1.75; color:var(--muted) }
+.query-examples b { font-weight:550; color:var(--text) }
+
+#signature-panel { overflow:auto }
+#signature-panel header { position:sticky; top:0; z-index:5; min-height:54px }
+#signature-body h3 { margin:22px 0 4px; font-size:17px }
+#signature-body .signature-entry { justify-content:space-between; color:var(--text); font-weight:550; padding:14px; text-align:left; background:#f3f6fa }
+.signature-entry small { flex:none; color:var(--muted); font-weight:400 }
+.signature-info { font-size:14px; color:var(--muted) }
+.signature-editor { min-width:0 }
+.signature-editor .tox-tinymce { border:1px solid #dfe6f0; border-radius:10px }
+#signature-body .signature-done { padding:10px; border-radius:9px; color:#146043; background:#e9f7f1 }
+#signature-body label:has(input[type=checkbox]) { align-items:center; gap:12px }
+#signature-body label input[type=checkbox] { margin:0 }
+#sig-text { min-height:145px; line-height:1.45 }
+
+#connection { min-height: 100dvh; display: grid; align-content: center; justify-items: center;
+  gap: 18px; padding: 22px; background: white; color: var(--muted); text-align: center }
+#connection button { padding-inline: 20px; border-radius: 12px }
+#connection:has(button[hidden])::before { content: ""; height: 24px; width: 24px; border-radius: 50%;
+  border: 3px solid var(--pale); border-top-color: var(--active) }
+@media (prefers-reduced-motion: no-preference) {
+  #connection::before { animation: connect .8s linear infinite }
+}
+@keyframes connect { to { transform: rotate(360deg) } }
+
+/* Print the open message in its selected, already sanitized view. */
+@media print {
+  @page { margin: 15mm }
+  :root:has(#reader:not([hidden])) { background: white; color: black }
+  body:has(#reader:not([hidden])) > :not(main),
+  main:has(> #reader:not([hidden])) > :not(#reader), #reader > :not(article),
+  #reader .byline, #attachments, #mail-display, #partial { display: none !important }
+  main:has(> #reader:not([hidden])), #reader, #reader article, #html-mail {
+    display: block; position: static; height: auto; max-width: none; overflow: visible;
+    contain: none; box-shadow: none; padding: 0; margin: 0; animation: none !important;
+  }
+  #subject { font-size: 16pt; padding: 0; border: 0; break-after: avoid }
+  #print-meta {
+    display: block; white-space: pre-line; font-size: 10pt; padding: 8pt 0;
+    border-bottom: 1px solid #999; margin-bottom: 12pt; break-inside: avoid;
+  }
+  #body { font-size: 11pt; padding: 0 }
+  #html-mail { print-color-adjust: exact; -webkit-print-color-adjust: exact }
+}

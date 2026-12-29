@@ -1,0 +1,4 @@
+#startup-link { text-align:center; padding:24px }
+.layout-choice { color:var(--active); width:100%; min-height:46px; flex:none; font-size:15px }
+#preferences .layout-choice { border-top:1px solid var(--line) }
+#login-screen .layout-choice[data-layout=mobile] { background:var(--pale); margin-top:10px; border-radius:10px }
