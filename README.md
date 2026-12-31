@@ -4,15 +4,17 @@
 
 A touch-friendly web client for existing grommunio Web installations. Independent community project. The interface is currently in German. Documentation is available in English and German.
 
-**0.1.0-beta.2** targets the grommunio Web 5.3.99.g24b093d81 interface. Test with disposable accounts on an isolated server. The online client performs real mailbox operations. Check compatibility after every server update.
+**0.1.0-beta.3** targets the grommunio Web 5.3.99.g24b093d81 interface. Test with disposable accounts on an isolated server. The online client performs real mailbox operations. Check compatibility after every server update.
 
-## New in Beta 2
+## New in Beta 3
 
-VIG Mobile has its own V and envelope icon, updated navigation and a teal header. In **Einstellungen → Darstellung → Akzentfarbe**, preview six presets, use the colour picker or enter a custom hex value. Choose **Speichern** to save your choice or **Standard** to restore teal. Light colours are darkened for legible white text. Calendar category colours and the desktop interface stay unchanged.
+- Hidden calendars and their order persist in the same browser profile across sign-ins when the mailbox can be identified. If identifiers have already changed, you may need to hide a calendar once more.
+- If the connection drops during sign-in confirmation, the installed web app checks session status again without submitting the form twice. Autofill still depends on the password manager.
+- Choose light, dark or system mode under **Einstellungen → Darstellung**. The accent colour is independent of this choice. The side menu shows the beta number.
 
 ## Try it without a server
 
-Open `vig-mobile-community-0.1.0-beta.2-demo.html` in a browser. The demo has fictional accounts, mail, calendar and contacts. It has no login or mail transport. Reloading resets sample records. Local display preferences may persist. In a source checkout, run `node scripts/preview.js` and open `preview/VIG-Mobile.html`.
+Open `vig-mobile-community-0.1.0-beta.3-demo.html` in a browser. The demo has fictional accounts, mail, calendar and contacts. It has no login or mail transport. Reloading resets sample records. Local display preferences may persist. In a source checkout, run `node scripts/preview.js` and open `preview/VIG-Mobile.html`.
 
 ## What to try
 
@@ -36,7 +38,7 @@ The helper also checks the standard grommunio include, shared security configura
 In the release directory run these commands with an example host replaced by your own. The first step is unprivileged and only renders files into a new local directory. Do not copy the repository or the package root into a document root.
 
 ```bash
-pkg=vig-mobile-community-0.1.0-beta.2.tar.gz
+pkg=vig-mobile-community-0.1.0-beta.3.tar.gz
 sha256sum "$pkg"
 ```
 
@@ -50,7 +52,7 @@ bash review/setup.sh render mail.example.org
 Review `rendered/web/` and `rendered/nginx/`. For a managed test installation, extract the verified archive again as root into a fresh private directory. Keep this directory and the archive outside web roots for recovery. No Node.js is needed on the server.
 
 ```bash
-pkg=vig-mobile-community-0.1.0-beta.2.tar.gz
+pkg=vig-mobile-community-0.1.0-beta.3.tar.gz
 work=$(mktemp -d /root/vig-community.XXXXXXXX) &&
 tar -xzf "$pkg" -C "$work" && cd "$work" &&
 bash setup.sh check mail.example.org

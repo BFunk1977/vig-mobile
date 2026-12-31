@@ -52,7 +52,7 @@
       const elapsed = performance.now() - start;
       if (elapsed >= 15000) {
         stopAutoLogin();
-        autoInfo.textContent = "Formular noch nicht freigegeben. Bitte mit „Anmelden“ fortfahren.";
+        autoInfo.textContent = "Formular noch nicht freigegeben. Tippe ins Passwortfeld und wähle den gespeicherten Zugang aus.";
         return;
       }
       if (checking || !form.matches(":valid")) {
@@ -105,6 +105,7 @@
   }
   function login(allowAuto = false) {
     stopAutoLogin();
+    if (pending) finishLogin();
     clearTimeout(retryTimer);
     failures = 0;
     generation++;
@@ -143,6 +144,8 @@
     form.onsubmit = event => {
       stopAutoLogin();
       if (checking || pending) return event.preventDefault();
+      clearTimeout(retryTimer);
+      failures = 0;
       pending = submit.disabled = true;
       submit.textContent = "Anmeldung läuft …";
       note.textContent = "";
@@ -174,13 +177,21 @@
       result = resume ? {username:await api.checkSession()} : await api.openSession();
     } catch {
       if (version !== generation) return;
-      if (!screen.hidden) {
-        stopAutoLogin();
-        note.textContent = "Sitzung nicht erreichbar. Bitte erneut versuchen.";
-      } else {
+      if (screen.hidden) {
         connecting(true);
-        retryTimer = setTimeout(verify, Math.min(30000, 1000 * 2 ** failures++));
+      } else if (installed && (pending || waitingForForm)) {
+        // A missing status response says nothing about the previous POST.
+        // Pause autofill and retry only the read-only session check.
+        clearTimeout(autoTimer);
+        clearTimeout(loginTimer);
+        note.textContent = "Verbindung unterbrochen. Die Sitzung wird erneut geprüft …";
+      } else {
+        stopAutoLogin();
+        finishLogin();
+        note.textContent = "Sitzung nicht erreichbar. Bitte erneut versuchen.";
+        return;
       }
+      retryTimer = setTimeout(verify, Math.min(30000, 1000 * 2 ** failures++));
       return;
     } finally {
       checking = false;
@@ -188,15 +199,15 @@
         waiting = false;
         if (version !== generation) queueMicrotask(verify);
       }
-      if (!result && pending && !document.hidden) {
-        note.textContent ||= "Anmeldung nicht bestätigt. Bitte prüfe deine Eingaben.";
-        finishLogin();
-      }
     }
     if (version !== generation || document.hidden || suspended) return;
+    if (failures) note.textContent = "";
     failures = 0;
     if (!result) {
-      if (screen.hidden) login(true);
+      if (pending) {
+        finishLogin();
+        note.textContent = "Anmeldung nicht bestätigt. Bitte prüfe deine Eingaben.";
+      } else if (screen.hidden) login(true);
       else if (waitingForForm) waitForAutofill();
       else note.textContent ||= "Noch keine Sitzung. Für die zentrale Anmeldung bitte grommunio Web verwenden.";
       return;
@@ -256,7 +267,9 @@
   }
   window.addEventListener("vig-session-ended", event => {
     if (event.detail === "logout") forgetAutoLogin();
-    login(checking && mounted && event.detail === "inactive");
+    // A regular refresh can also discover expiry while the app is hidden.
+    // wake() checks again before a suspended form can be submitted.
+    login(mounted && (checking || suspended || document.hidden) && event.detail === "inactive");
   });
   if (installed) {
     const takeOver = () => { if (!screen.hidden) stopAutoLogin(); };
@@ -273,7 +286,9 @@
   window.addEventListener("pagehide", suspend);
   window.addEventListener("pageshow", event => { if (event.persisted) wake(); });
   document.addEventListener("visibilitychange", () => document.hidden ? suspend() : wake());
-  window.addEventListener("online", () => { if (!connection.hidden) verify(); });
+  window.addEventListener("online", () => {
+    if (!connection.hidden || (failures && (pending || waitingForForm))) verify();
+  });
   window.addEventListener("focus", () => { if (!screen.hidden && !pending) verify(); });
   document.getElementById("retry").onclick = retry.onclick = verify;
   conceal();

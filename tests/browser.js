@@ -86,11 +86,12 @@ async function check(browser,width){
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
   try {
     await offline(browser);
+    execFileSync(process.execPath,[path.join(__dirname,"dark-mode.js")],{stdio:"inherit"});
     process.chdir(dir);
     for(const width of [320,390,820]) await check(browser,width);
   } finally { await browser.close(); }
   console.log("OK offline demo, host binding, source, form and PWA · "+dir);
-  for(const file of ["reader.js","shared-calendar.js"]) {
+  for(const file of ["reader.js","shared-calendar.js","resume.js"]) {
     execFileSync(process.execPath,[path.join(__dirname,file)],{stdio:"inherit"});
   }
 })().catch(err=>{console.error(err);process.exitCode=1;});

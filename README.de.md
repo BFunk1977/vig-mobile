@@ -4,15 +4,17 @@
 
 Eine eigenständige mobile Weboberfläche für bestehende grommunio-Postfächer. Die App ist ein unabhängiges Community-Projekt. Die Bedienoberfläche ist deutsch.
 
-**Beta 0.1.0-beta.2** orientiert sich an grommunio Web 5.3.99.g24b093d81. Bitte zuerst mit Testkonten auf einem separaten Testsystem ausprobieren. Die Onlineversion kann echte Nachrichten versenden, verschieben und löschen. Nach jedem grommunio-Update die Kompatibilität erneut prüfen.
+**Beta 0.1.0-beta.3** orientiert sich an grommunio Web 5.3.99.g24b093d81. Bitte zuerst mit Testkonten auf einem separaten Testsystem ausprobieren. Die Onlineversion kann echte Nachrichten versenden, verschieben und löschen. Nach jedem grommunio-Update die Kompatibilität erneut prüfen.
 
-## Neu in Beta 2
+## Neu in Beta 3
 
-VIG Mobile hat ein eigenes V mit Briefumschlag als App-Symbol, eine neue Navigation und eine Kopfzeile in Petrol. Unter **Einstellungen → Darstellung → Akzentfarbe** kannst du sechs Farben ausprobieren, den Farbwähler öffnen oder einen eigenen Farbcode eingeben. **Speichern** übernimmt die Auswahl, **Standard** stellt Petrol wieder her. Helle Farben werden für weiße Schrift abgedunkelt. Die Farben deiner Kalenderkategorien und die Desktopansicht bleiben unverändert.
+- Ausgeblendete Kalender und ihre Reihenfolge bleiben im selben Browserprofil auch nach einer erneuten Anmeldung erhalten, wenn das Postfach wiedererkannt wird. Bei bereits geänderten Kennungen kann einmaliges erneutes Ausblenden nötig sein.
+- Bei einer unterbrochenen Anmeldebestätigung prüft die installierte Web-App die Sitzung erneut. Sie sendet die Anmeldung dabei kein zweites Mal. Das automatische Ausfüllen übernimmt der Passwortmanager.
+- Unter **Einstellungen → Darstellung** stehen Hell, Dunkel und Wie auf dem Gerät zur Wahl. Die Akzentfarbe lässt sich unabhängig davon ändern. Das Seitenmenü zeigt die Beta-Nummer.
 
 ## Ohne Server ausprobieren
 
-Die Datei `vig-mobile-community-0.1.0-beta.2-demo.html` im Browser öffnen. Die Beispielpostfächer, Termine und Kontakte sind erfunden. Die Demo enthält keine Anmeldung und versendet keine Nachrichten. Beim Neuladen werden die Beispieldaten zurückgesetzt. Darstellungswünsche können im Browser gespeichert bleiben. Aus dem Quellcode erzeugt `node scripts/preview.js` die lokale Vorschau unter `preview/VIG-Mobile.html`.
+Die Datei `vig-mobile-community-0.1.0-beta.3-demo.html` im Browser öffnen. Die Beispielpostfächer, Termine und Kontakte sind erfunden. Die Demo enthält keine Anmeldung und versendet keine Nachrichten. Beim Neuladen werden die Beispieldaten zurückgesetzt. Darstellungswünsche können im Browser gespeichert bleiben. Aus dem Quellcode erzeugt `node scripts/preview.js` die lokale Vorschau unter `preview/VIG-Mobile.html`.
 
 ## Funktionen und Grenzen
 
@@ -40,14 +42,14 @@ Die Vorprüfung erwartet die übliche grommunio-Einbindung, die gemeinsame Siche
 Die SHA-256-Prüfsumme vor dem Entpacken mit der separat bezogenen Prüfsumme der Ausgabe vergleichen. Die Prüfsumme allein bestätigt die Herkunft des Pakets nicht. Den Beispielhost in allen Befehlen durch den eigenen Servernamen ersetzen.
 
 ```bash
-sha256sum vig-mobile-community-0.1.0-beta.2.tar.gz
+sha256sum vig-mobile-community-0.1.0-beta.3.tar.gz
 ```
 
 Erst nach erfolgreichem Vergleich als normaler Benutzer ausführen.
 
 ```bash
 mkdir -m 700 review &&
-tar -xzf vig-mobile-community-0.1.0-beta.2.tar.gz -C review &&
+tar -xzf vig-mobile-community-0.1.0-beta.3.tar.gz -C review &&
 bash review/setup.sh render mail.example.org
 ```
 
@@ -59,7 +61,7 @@ Auf dem Testserver als root das geprüfte Archiv in einen frischen privaten Ordn
 
 ```bash
 work=$(mktemp -d /root/vig-community.XXXXXXXX) &&
-tar -xzf vig-mobile-community-0.1.0-beta.2.tar.gz -C "$work" &&
+tar -xzf vig-mobile-community-0.1.0-beta.3.tar.gz -C "$work" &&
 cd "$work" && bash setup.sh check mail.example.org
 ```
 

@@ -10,9 +10,10 @@ async function test(browser) {
   page.setDefaultTimeout(4500);
   const errors = [], writes = [];
   let user = "test@example.invalid", access = 3, rights = 35, omitAccess = false, noPalette = false;
+  let signedIn = true, salesStore = "cc00", salesFolder = "cc01";
   const host = "https://test.invalid", path = "/web/vig-mobile/";
-  const stamp = +new Date(2026,11,29,9)/1000;
-  await page.clock.setFixedTime(new Date(2026,11,29,10));
+  // Avoid injecting a clock script into the sandboxed login response frame.
+  const stamp = new Date().setHours(9,0,0,0)/1000;
   page.on("pageerror",error=>errors.push(error.message));
   page.on("console",msg=>{ if (msg.type()==="error") errors.push(msg.text()); });
   const calendar = (store,canonical,label,folderRights) => ({
@@ -32,7 +33,11 @@ async function test(browser) {
       return route.fulfill({path:"preview/rendered/web/"+(file || "index.html")});
     }
     if (url.pathname !== "/web/grommunio.php") { errors.push(url.pathname); return route.abort(); }
-    if (url.search === "?service=authenticated") return route.fulfill({json:{authenticated:true,username:user}});
+    if (url.search === "?service=authenticated") return route.fulfill({json:{authenticated:signedIn,username:signedIn ? user : ""}});
+    if (url.search === "?service=authenticate") {
+      signedIn = true;
+      return route.fulfill({contentType:"text/html",body:"ok"});
+    }
     const modules = req.postDataJSON().grommunio;
     const mod = Object.keys(modules)[0], id = Object.keys(modules[mod])[0], action = modules[mod][id];
     const respond = payload => route.fulfill({json:{grommunio:{[mod]:{[id]:payload}}}});
@@ -40,9 +45,14 @@ async function test(browser) {
     if (mod === "settingsmodule" && action.retrieveAll) return respond({retrieveAll:{grommunio:{v1:{main:{}}}}});
     if (mod === "hierarchymodule" && action.list) {
       const own = calendar("aa00","aa00","Mein Postfach",127);
+      own.props.mailbox_owner_entryid = {"test@example.invalid":"dd01","second@example.invalid":"dd02",
+        "upgrade@example.invalid":"dd03"}[user.toLowerCase()];
       own.props.default_folder_inbox = "aa01";
       own.folders.item.push({entryid:"aa01",props:{display_name:"Posteingang"}});
-      return list([own,calendar("bb00","bb22","Fertigung",rights),calendar("cc00","cc00","Vertrieb",1)]);
+      const sales = calendar(salesStore,"cc00","Vertrieb",1);
+      sales.props.user_name = "sales@example.invalid";
+      sales.props.default_folder_calendar = sales.folders.item[0].entryid = salesFolder;
+      return list([own,calendar("bb00","bb22","Fertigung",rights),sales]);
     }
     if (mod === "maillistmodule") return list([]);
     if (mod === "categorylistmodule") {
@@ -82,6 +92,15 @@ async function test(browser) {
     await tap("#tab-calendar");
     await open();
   };
+  async function relogin() {
+    signedIn = false;
+    await page.goto(host+path);
+    // Empty native form sent to the intercepted test endpoint only.
+    await page.locator("#login").evaluate(form=>{form.noValidate=true;});
+    await tap("#login button");
+    await tap("#tab-calendar");
+    await open();
+  }
   await enter();
   assert.deepEqual(await drawer(),["Mein Postfach","Fertigung","Vertrieb"]);
   await tap(".calendar-sort");
@@ -96,6 +115,17 @@ async function test(browser) {
   assert.doesNotMatch(await page.evaluate(()=>JSON.stringify(localStorage)),/Fertigung|Vertrieb|example.invalid|Montage/);
   await enter();
   assert.deepEqual(await drawer(),["Fertigung","Mein Postfach"]);
+  salesStore = "cc44";
+  salesFolder = "cc02";
+  await relogin();
+  assert.deepEqual(await drawer(),["Fertigung","Mein Postfach"],"Shared default calendar after new session IDs");
+  user = "Test@example.invalid";
+  await relogin();
+  assert.deepEqual(await drawer(),["Fertigung","Mein Postfach"],"Owner unchanged despite login spelling");
+  salesStore = "cc00";
+  salesFolder = "cc01";
+  user = "test@example.invalid";
+  await relogin();
   await tap(".hidden-calendars summary");
   await tap('[aria-label="Kalender · Vertrieb einblenden"]');
   await select("Vertrieb");
@@ -165,6 +195,21 @@ async function test(browser) {
   await page.waitForSelector(".hidden-calendars .calendar-open");
   await select("Vertrieb");
   await page.getByText("Nur lesen",{exact:true}).waitFor();
+  // Simulate an existing v11 profile being opened for the first time.
+  user = "upgrade@example.invalid";
+  const hash = value => require("node:crypto").createHash("sha256").update(value).digest("hex");
+  const prefix = "vig.mobile.1."+hash(user);
+  const ids = ["bb00","aa00","cc00"].map(id=>hash(prefix+JSON.stringify(["calendar",id,"cc01"])));
+  await page.evaluate(({prefix,ids})=>{
+    localStorage.setItem(prefix+".calendars",JSON.stringify({order:ids,hidden:[ids[2]]}));
+  },{prefix,ids});
+  await enter();
+  assert.deepEqual(await drawer(),["Fertigung","Mein Postfach"],"Import old hidden calendar and ordering");
+  salesStore = "cc44";
+  await relogin();
+  assert.deepEqual(await drawer(),["Fertigung","Mein Postfach"],"Imported choice persists after ID change");
+  assert.doesNotMatch(await page.evaluate(()=>JSON.stringify(localStorage)),/Fertigung|Vertrieb|example.invalid|Montage/);
+  salesStore = "cc00";
   user = "second@example.invalid";
   await enter();
   assert.deepEqual(await drawer(),["Mein Postfach","Fertigung","Vertrieb"]);

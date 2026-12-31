@@ -19,6 +19,7 @@ main > section > header h1 { font-weight:700; letter-spacing:-.4px }
 main > section > header button:active, #drawer header button:active { background:#ffffff20; border-radius:14px }
 svg { stroke-width:1.75 }
 #drawer header h2 { display:flex; align-items:center; gap:11px; font-size:21px }
+#drawer header h2 small { font-size:13px; font-weight:500; letter-spacing:normal; white-space:nowrap }
 .vig-mark {
   width:29px; height:23px; display:inline-block; background:white;
   clip-path:polygon(0 0,26% 0,50% 49%,74% 0,100% 0,100% 10%,50% 100%,0 10%,0 0);
@@ -32,6 +33,91 @@ svg { stroke-width:1.75 }
 #login-screen a.community-source, #preferences .community-source {
   display:block; text-align:center; font-size:14px; padding:14px 0; color:var(--active); border:none;
 }
+.pref-row:has(#pref-color_scheme) { flex-wrap:wrap; row-gap:0 }
+.pref-row label[for="pref-color_scheme"] { min-width:max-content; min-height:32px }
+#pref-color_scheme { max-width:100%; margin-left:auto }
+
+/* Use dark surfaces only on screen. Printing and authored mail colours
+   are independent from the reader's preference. */
+@media screen {
+  :root[data-dark] {
+    color-scheme:dark;
+    --text:#f2f3f6;
+    --muted:#b3b8c5;
+    --line:#363941;
+    --canvas:#101115;
+    --surface:#17191f;
+    --raised:#20232b;
+    --field:#292c35;
+    --wash:#202229;
+    --pale:color-mix(in srgb,var(--accent) 21%,var(--surface));
+    background:var(--canvas);
+  }
+  /* The chosen accent stays dark under white button text. For labels
+     the same hue needs a separate, lighter shade. */
+  [data-dark] body {
+    --active:color-mix(in srgb,var(--accent) 35%,white);
+    --deep:var(--active);
+    color:var(--text);
+  }
+  [data-dark] :is(main,dialog,#connection,.swipe .row,.book-tools,#sender-line select,
+    #sheet header,#mail-menu header,#event-dialog header,#swipe-setup header,.panel header,
+    #calendar-view option,#dates .week-key,#week-events .week-key,.all-day) { background:var(--surface) }
+  [data-dark] :is(main > section > header,#drawer header) {
+    background:linear-gradient(112deg,color-mix(in srgb,var(--primary) 36%,var(--surface)),var(--primary));
+  }
+  [data-dark] :is(#switcher,.pref-search,#account-tools,.pref-block details,
+    #search-controls,.sort-row:not(.moving),.contact-letter,.address-options,#attachments,.note,
+    #folders .store-toggle,.outgoing-file) { background:var(--raised) }
+  [data-dark] #preferences { background:var(--canvas) }
+  [data-dark] :is(#query,#pref-accent_color,.book-tools label,.pref-row input[type=number],
+    .gesture-pair label,.workdays button:not([aria-pressed=true]),#signature-body .signature-entry,
+    .tool-body input:not([type=checkbox]),.tool-body select,.tool-body textarea,#event-body textarea,
+    #search-controls button) { background:var(--field); border-color:var(--line) }
+  [data-dark] :is(.swipe .row:active,.address-options [aria-selected=true]) { background:var(--pale) }
+  [data-dark] :is(#compose,#new-event,#login button,.primary) { box-shadow:inset 0 0 0 1px #ffffff38 }
+  [data-dark] :is(#unread-count,#add-recipients,#install-now,.swipe-action.move,.swipe-action.target,
+    .swipe-action.setup,.tool-body .primary,#event-body .primary,#contact-card .primary,
+    #picker-list [aria-pressed=true] > svg) { background:var(--primary); color:white }
+  [data-dark] #send { background:var(--text); color:#191b22 }
+  [data-dark] #subject { color:var(--text) }
+  [data-dark] .line .marked { color:#ffabb2; fill:#713137 }
+  [data-dark] .row.unread::before { background:var(--active) }
+  [data-dark] #folders .sort-step:enabled svg { color:var(--active) }
+  [data-dark] .avatar[data-tone="1"] { background:#173d3a; color:#94e2d5 }
+  [data-dark] .avatar[data-tone="2"] { background:#372a4c; color:#d5b9fb }
+  [data-dark] .avatar[data-tone="3"] { background:#452e22; color:#ffc8a3 }
+  [data-dark] .avatar[data-tone="4"] { background:#452438; color:#ffb5d3 }
+  [data-dark] .avatar[data-tone="5"] { background:#233844; color:#b5d9ee }
+  [data-dark] .theme-swatches button::before { box-shadow:inset 0 0 0 1px #ffffff50 }
+  [data-dark] .theme-swatches [aria-pressed=true]::before { outline-color:var(--active) }
+  [data-dark] .pref-row input[role=switch]:not(:checked)::before { background:#555965 }
+  [data-dark] .pref-row input[role=switch]:checked::before { box-shadow:inset 0 0 0 1px var(--active) }
+  [data-dark] ::placeholder { color:#a4a9b5; opacity:1 }
+  [data-dark] :focus-visible { outline-color:var(--active) }
+  [data-dark] :is(.danger,.tool-body .danger,#swipe-error,#login-note,#pref-accent_color[aria-invalid=true]) { color:#ffabae }
+  [data-dark] :is(#prefs-error,#compose-error,#sidebar-note) { background:#46252a; color:#ffd2d4 }
+  [data-dark] #signature-body .signature-done { background:#1b3d34; color:#b7f4d8 }
+  [data-dark] .file-row + .file-row { border-color:var(--line) }
+  [data-dark] #notice { background:#323642; border:1px solid #494d58 }
+  [data-dark] #calendar[data-view=week] #dates button:not([aria-pressed=true]) { background:var(--surface) }
+  [data-dark] .week-column {
+    background:repeating-linear-gradient(to bottom,var(--line) 0 1px,transparent 1px calc(var(--hour)/2),
+      #ffffff0d calc(var(--hour)/2) calc(var(--hour)/2 + 1px),transparent calc(var(--hour)/2 + 1px) var(--hour)),var(--canvas);
+  }
+  [data-dark] .week-column.selected { background-color:var(--pale) }
+  [data-dark] .work-hours { background:#ffffff08 }
+  [data-dark] :is(.appointment:not(.categorized) > span,.week-entry:not(.categorized)) {
+    background:color-mix(in srgb,var(--event-color) 14%,var(--raised));
+  }
+  [data-dark] .appointment:not(.categorized) small { color:var(--muted) }
+  [data-dark] .appointment .category { background:var(--surface) }
+  [data-dark] #html-mail {
+    color-scheme:light; background:white; color:#192333; padding:10px; border-radius:10px;
+  }
+  [data-dark] :is(#formatted,.signature-editor) { color-scheme:light }
+}
+
 #switcher {
   padding:7px max(9px,env(safe-area-inset-right)) calc(7px + var(--bottom)) max(9px,env(safe-area-inset-left));
   gap:5px; box-shadow:0 -4px 18px #13353508; z-index:1;

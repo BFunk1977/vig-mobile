@@ -118,6 +118,7 @@ const VigSettings = (() => {
     };
   }
   let add = group("Darstellung", "filter", "Akzentfarbe, Abstände, Datum und Uhrzeit");
+  add("mobile/color_scheme", "Dunkelmodus", "light", [["light","Hell"],["dark","Dunkel"],["system","Wie auf dem Gerät"]]);
   add("mobile/accent_color", "Akzentfarbe", VigTheme.initial, "color");
   add(main + "default_context", "Beim Start öffnen", "mail", [["mail","E-Mail"],["contact","Kontakte"],["calendar","Kalender"]]);
   add(main + "density", "Zeilenabstand", "comfortable", [["comfortable","Komfortabel"], ["compact","Kompakt"]]);
@@ -276,10 +277,14 @@ const VigSettings = (() => {
     const data = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
     return Array.from(new Uint8Array(data), b => b.toString(16).padStart(2, "0")).join("");
   }
-  async function storage(source) {
+  async function storage(source, mailboxOwner) {
     let prefix;
     try {
-      if (source.checkSession && source.account) prefix = "vig.mobile.1." + await digest(source.account);
+      if (source.checkSession && source.account) {
+        // Only calendar preferences opt into the primary mailbox's identity.
+        prefix = mailboxOwner ? "vig.mobile.owner." + await digest(mailboxOwner) :
+          "vig.mobile.1." + await digest(source.account);
+      }
       else if (source.save && globalThis.crypto?.subtle) prefix = "vig.mobile.demo.1";
     } catch { /* No persistent storage without an isolated namespace. */ }
     return {
@@ -312,6 +317,18 @@ const VigSettings = (() => {
     const error = $("prefs-error");
     const save = $("prefs-save");
 
+    // One observer per mailbox. A staged choice previews immediately, and
+    // closing the form restores the saved choice even after an OS change.
+    const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
+    function applyScheme() {
+      const mode = disposed ? "light" : (staged ?? values)?.color_scheme;
+      const dark = mode === "dark" || (mode === "system" && systemDark.matches);
+      const root = document.documentElement;
+      root.toggleAttribute("data-dark", dark);
+      document.querySelector('meta[name="theme-color"]').content =
+        dark ? "#17191f" : root.style.getPropertyValue("--primary") || VigTheme.initial;
+    }
+    systemDark.addEventListener("change", applyScheme);
     function install(data) {
       profile = data;
       values = {...initial, ...data};
@@ -320,6 +337,7 @@ const VigSettings = (() => {
         values.end_working_hour = defaults.end_working_hour;
       }
       VigTheme.apply(values.accent_color);
+      applyScheme();
       apply(values);
     }
 
@@ -372,6 +390,7 @@ const VigSettings = (() => {
     }
 
     function update() {
+      applyScheme();
       let message = "";
       if (!VigTheme.valid(staged.accent_color)) message = "Bitte einen sechsstelligen Farbcode wie #00796B eingeben.";
       else if (!staged.working_days.length) message = "Wähle mindestens einen Arbeitstag.";
@@ -390,6 +409,7 @@ const VigSettings = (() => {
       const value = staged[f.key];
       const row = node("div", "pref-row");
       row.dataset.search = f.label.toLocaleLowerCase("de");
+      if (f.key === "color_scheme") row.dataset.search += " hell dunkel dark mode nacht farbmodus gerät system automatisch";
       if (f.choices === "color") {
         row.dataset.search += " farbcode design theme";
         VigTheme.control(row, value, next => { staged.accent_color = next; update(); }, node);
@@ -521,6 +541,7 @@ const VigSettings = (() => {
       VigTheme.apply(disposed ? VigTheme.initial : values?.accent_color);
       revision++;
       staged = null;
+      applyScheme();
       container.replaceChildren();
       container.inert = false;
       search.value = "";
@@ -569,6 +590,7 @@ const VigSettings = (() => {
 
     return { init, refresh, open, close, saveSwipes, saveOrder, clear() {
       disposed = true;
+      systemDark.removeEventListener("change", applyScheme);
       close();
       values = profile = null;
     } };

@@ -195,18 +195,42 @@ const VigCalendar = (() => {
     }
 
     const panel = $("calendars");
-    const saved = store.read("calendars");
-    const keys = field => Array.isArray(saved?.[field]) ?
-      saved[field].filter(key=>typeof key === "string" && /^[a-f0-9]{64}$/.test(key)) : [];
-    const hidden = new Set(keys("hidden"));
-    let order = keys("order"), sorting = false, expanded = false;
+    const hidden = new Set();
+    let calendarStore, order = [], sorting = false, expanded = false;
     const visible = () => available.filter(book=>!hidden.has(book.key));
     const label = book => book.name + " · " + book.label;
     async function prepare(stores) {
       const books = folders(stores);
+      const byId = new Map(stores.map(s=>[s.store_entryid,s.props || {}]));
+      const primary = stores.find(s=>s.props?.mdb_provider?.toLowerCase() === providers.own);
+      const owner = primary?.props?.mailbox_owner_entryid;
+      const storage = calendarStore || (typeof owner === "string" && /^[a-f0-9]+$/i.test(owner)
+        ? await VigSettings.storage(source,owner.toLowerCase()) : store);
+      const current = !calendarStore && storage.read("calendars-v2");
+      const saved = current || (!calendarStore && store.read("calendars"));
+      const migrate = saved && !current;
+      const migration = new Map();
       await Promise.all(books.map(async book => {
-        book.key = await store.id(["calendar",book.storeId,book.id]);
+        // Only presentation preferences use stable identities. All reads and
+        // writes still use the current hierarchy's IDs and permissions.
+        const props = byId.get(book.storeId);
+        const mailbox = book.primary ? ["own"] :
+          book.shared && typeof props.user_name === "string" && props.user_name ? ["shared",props.user_name.toLowerCase()] :
+          book.shared && props.mailbox_owner_entryid ? ["owner",props.mailbox_owner_entryid] :
+          ["store",props.subtree_entryid || book.canonical || book.storeId];
+        const folder = book.id === props.default_folder_calendar ? ["default"] : ["folder",book.id];
+        book.key = await storage.id(["calendar",mailbox,folder]);
+        if (migrate) migration.set(await store.id(["calendar",book.storeId,book.id]),book.key);
       }));
+      if (!calendarStore) {
+        calendarStore = storage;
+        const keys = field => Array.isArray(saved?.[field]) ?
+          saved[field].filter(key=>typeof key === "string" && /^[a-f0-9]{64}$/.test(key))
+            .map(key=>migration.get(key) || key) : [];
+        order = keys("order");
+        for (const key of keys("hidden")) hidden.add(key);
+        if (migrate) saveSelection();
+      }
       return books;
     }
     function setFolders(books) {
@@ -214,20 +238,23 @@ const VigCalendar = (() => {
       available = books.sort((a,b)=>(rank.get(a.key) ?? order.length) - (rank.get(b.key) ?? order.length));
       const rows = visible();
       const next = rows.find(c => c.key === active?.key) || rows[0];
-      if (next?.key !== active?.key) {
+      if (next?.storeId !== active?.storeId || next?.id !== active?.id) {
         request++;
         events = [];
         range = null;
       }
       active = next;
     }
-    function persist() {
-      order = available.map(book=>book.key);
-      const ok = store.write("calendars",{order,hidden:[...hidden]});
+    function saveSelection() {
+      const ok = calendarStore.write("calendars-v2",{order,hidden:[...hidden]});
       if (!ok) {
         $("sidebar-note").textContent = "Browserspeicher gesperrt. Änderungen gelten bis zum Neuladen.";
         $("sidebar-note").hidden = false;
       }
+    }
+    function persist() {
+      order = available.map(book=>book.key);
+      saveSelection();
     }
     function move(from,to) {
       const rows = visible();
